@@ -1684,7 +1684,7 @@ class Game extends \Bga\GameFramework\Table
      *  NOTE: this is the incremental-update helper. getAllDatas() is different — it
      *  MUST select `player_score AS score` so the panel renders the score on first
      *  load and on every page reload (the counters only fire on change, not on load).
-     *  See getAllDatas() above and bga/CLAUDE.md. */
+     *  See getAllDatas() above and bga/AGENTS.md. */
     public function getPlayersPublic(): array
     {
         return $this->getCollectionFromDB(
