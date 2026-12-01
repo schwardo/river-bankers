@@ -74,10 +74,13 @@
 </div>
 
 <p class="lead">This is the story of how River Bankers came together, told a week at a time.
-Where the <em>Release Notes</em> are a changelog for players, this journal is for the design
-record: what we were trying to <strong>fix</strong>, what we were trying to <strong>feel</strong>,
-and why each mechanic landed where it did. The through-line is a single question we kept
-re-asking — <em>how do you price a bid when there's no money on the table?</em></p>
+Where the <em>Release Notes</em> are a changelog for players, this journal is the design
+record: what I was trying to <strong>fix</strong>, what I was trying to <strong>feel</strong>,
+and why each mechanic landed where it did. One question kept coming back throughout:
+<em>how do you price a bid when there's no money on the table?</em></p>
+
+<p class="note">A note on tools: the card and box artwork was created with Gemini, and I used
+Claude Code to build the simulator, the BoardGameArena port and the BoardWeaver port.</p>
 
 <div class="phase">Phase 0 · Origins (late April)</div>
 
@@ -125,32 +128,32 @@ to the back of the line while several opponents act, so keeping small and forwar
 Workers did double duty as bid tokens and inventory, sitting on a material card once they win its icons
 until you spend them building.</p>
 
-<p>By the end of the first week the spine was in place: a <strong>pre-river auction</strong> feeding
-a four-slot river, <strong>slot-based pricing</strong> (cards carry no printed cost — fish is paid
-by <em>where</em> a card sits), and the first playable digital prototype. Two early problems got their first
-fixes:</p>
+<p>By the end of the first week the basic structure was in place: a <strong>pre-river auction</strong>
+feeding a four-slot river, <strong>slot-based pricing</strong> (cards carry no printed cost; the fish you
+pay depends on <em>where</em> a card sits), and the first playable digital prototype. Two early problems
+got their first fixes:</p>
 <ul>
   <li><strong>Jammed auctions.</strong> When demand outstripped supply, a card could ping-pong down
-      the river with nobody ever winning. We introduced <strong>pay-for-bid in jams</strong>: every
-      worker you commit costs fish even if it doesn't clinch an icon. This one rule later proved to
-      cut wasted auctions ~35× in simulation.</li>
-  <li><strong>Endless games.</strong> Added a <strong>looping track with lap-exhaustion</strong> (a
-      pawn lapped a full loop flips over and sits out until the leader passes again) plus a
+      the river with nobody ever winning. I introduced <strong>pay-for-bid in jams</strong>: every
+      worker you commit costs fish even if it doesn't clinch an icon. In simulation this one rule later
+      cut wasted auctions by about 35&times;.</li>
+  <li><strong>Endless games.</strong> I added a <strong>looping track with lap-exhaustion</strong> (a
+      pawn lapped a full loop flips over and sits out until the leader passes again), plus a
       <strong>Flush</strong> action and a first-pass endgame phase, so games could actually end.</li>
 </ul>
 
-<p>We also grew the raw economy: the deck was shrunk to a tidy <strong>5 × [4–8] icon</strong>
-spread, and — crucially — we <strong>wrote a simulator</strong> that could play thousands of games
-against itself, giving us hard data on balance instead of guesswork. A sixth material
+<p>I also grew the raw economy. The deck was shrunk to a tidy <strong>5 × [4–8] icon</strong>
+spread, and I used Claude Code to build a <strong>simulator</strong> that could play thousands of
+games against itself, which gave me hard data on balance instead of guesswork. A sixth material
 (<strong>clay</strong>) replaced an awkward "fish material," giving three natural wildcard pairs. The
 pre-river queue also got its lasting name this week: <strong>Headwaters</strong>.</p>
 
 <h3>Structure effects, in three phases <span class="tag">the build side</span></h3>
-<p>Materials are only half the game; the other half is <em>building</em>. We designed the structure-card
-effects in three waves — passive economy boosts, on-build one-shots, and reactive triggers — and
+<p>Materials are only half the game; the other half is <em>building</em>. I designed the structure-card
+effects in three waves (passive economy boosts, on-build one-shots, and reactive triggers) and
 taught the AI opponents to actually <em>use</em> those effects, so the simulated games would reflect
-real play. From here on, our main balancing method was to test each card by measuring how much it
-changed the outcome — play with it, play without it, and see how the win rates moved.</p>
+real play. From here on, my main balancing method was to measure how much each card changed the
+outcome: play with it, play without it, and compare the win rates.</p>
 
 <h2>Week of May 12 <span class="wk">— quiet week</span></h2>
 <p>One structural fix: when the <strong>structure deck empties, its discard reshuffles back in</strong>,
@@ -163,22 +166,23 @@ identity</strong>.</p>
 
 <div class="callout problem">
   <strong>Problem:</strong> four near-identical players making the same optimal moves is a solved,
-  flat game. We wanted beavers to <em>feel</em> like dam-builders and otters like nimble
+  flat game. I wanted beavers to <em>feel</em> like dam-builders and otters like nimble
   opportunists without bolting on a rules exception per species.
 </div>
 
 <p><strong>Solution: asymmetric starter drafts.</strong> Each species draws one of three themed
-starter structures at setup, giving an opening personality without touching the core loop. We then spent real effort <strong>balancing the
-starters by printed VP</strong> (and a Stone Tool nerf) so no species opened ahead.</p>
+starter structures at setup, giving an opening personality without touching the core loop. I then
+spent real effort <strong>balancing the starters by printed VP</strong> (and a Stone Tool nerf) so no
+species opened ahead.</p>
 
 <p>Alongside that:</p>
 <ul>
-  <li><strong>Eight effect-bearing material cards</strong> were folded into existing deck slots —
-      wilds and small triggers — so the material half gained texture without inflating the deck.</li>
+  <li><strong>Eight effect-bearing material cards</strong> (wilds and small triggers) were folded into
+      existing deck slots, so the material half gained texture without inflating the deck.</li>
   <li><strong>Four "novel-action" structures</strong> (Tribute Stone, Tow Line, Portage, Salmon
       Run) added cards that <em>do</em> something on your turn rather than just scoring.</li>
-  <li><strong>Vine Curtain</strong> — peek at the top two of a deck and rearrange — shipped for both
-      AI and human, our first hidden-information lever.</li>
+  <li><strong>Vine Curtain</strong> (peek at the top two of a deck and rearrange them) shipped for both
+      AI and human, the game's first hidden-information lever.</li>
   <li><strong>Deferred bids</strong> (Spy Mound / Quick Strike: react to others' bids) got their
       logic fixed, and several <strong>rebalance passes</strong> pushed end-game-effect cards toward
       printed VP 0 so their <em>power</em> lived in the effect, not double-dipped into score.</li>
@@ -186,108 +190,109 @@ starters by printed VP</strong> (and a Stone Tool nerf) so no species opened ahe
 
 <h2>Week of May 26 <span class="wk">— components, art &amp; the VP model</span></h2>
 
-<p>A production-minded week. We <strong>locked worker tokens</strong> at 0.63" discs in four
-species colors, named every material card, and moved the decks from placeholder text to real
-<strong>designed card art</strong> shown in the playable prototype.
+<p>A production-minded week. I <strong>locked worker tokens</strong> at 0.63" discs in four
+species colors, named every material card, and replaced the placeholder text on the decks with real
+<strong>card art</strong>, created with Gemini, which now shows in the playable prototype.
 "Sea Otter" became <strong>River Otter</strong> throughout.</p>
 
 <div class="callout problem">
-  <strong>Problem our balance testing kept surfacing:</strong> a middle tier of 7-VP cards was
-  crowding the decision space — never clearly worth it, never clearly not. We
-  <strong>eliminated the 7-VP tier</strong> and bumped under-priced 0-VP cards, sharpening every
-  build into a real choice.
+  <strong>Problem my balance testing kept surfacing:</strong> a middle tier of 7-VP cards was
+  crowding the decision space. They were never clearly worth it and never clearly not. I
+  <strong>eliminated the 7-VP tier</strong> and bumped under-priced 0-VP cards, so every build
+  became a real choice.
 </div>
 
 <p>Two lasting scoring/endgame ideas arrived:</p>
 <ul>
-  <li><strong>End-of-game pair-VP for unspent worker pairs</strong> — leftover workers aren't dead
-      weight, they convert to points, so hoarding has an exit value.</li>
+  <li><strong>End-of-game pair-VP for unspent worker pairs.</strong> Leftover workers aren't dead
+      weight; they convert to points, so hoarding has an exit value.</li>
   <li><strong>Flush now shuffles Headwaters cards back into the deck</strong> rather than discarding
-      them outright, keeping the deck honest.</li>
+      them outright, so flushed cards stay in play.</li>
 </ul>
 
-<p>The physical footprint firmed up too: a generated <strong>river-board mat</strong> (Headwaters row
-above a four-wide river), a <strong>tier badge</strong> on material cards marking which join at 3+
-and 4 players, and a small-but-real balance tweak — <strong>4-player games start with 7 workers,
-not 8</strong>, to tighten early capacity when the table is crowded. (Reverted in late June once the
-AI over-bidding fix removed the jams that motivated it — see the week of June 23.)</p>
+<p>The physical footprint firmed up too: a <strong>river-board mat</strong> (Headwaters row above a
+four-wide river), a <strong>tier badge</strong> on material cards marking which join at 3+ and 4
+players, and a small balance tweak: <strong>4-player games start with 7 workers, not 8</strong>, to
+tighten early capacity when the table is crowded. (Reverted in late June once the AI over-bidding fix
+removed the jams that motivated it; see the week of June 23.)</p>
 
 <div class="phase">Phase II · Production &amp; the endgame problem (June)</div>
 
 <h2>Week of June 2 <span class="wk">— the box, the board, and a false start</span></h2>
 
 <p>Physical production in earnest: the <strong>60-cell perimeter fish board</strong> with an
-integrated structure deck/discard and Invent action, <strong>box lid and bottom artwork</strong> for
-the TGC retail box, printed <strong>worker chits</strong>, and the first real <strong>rulebook</strong>
-(drafts v0.1.1 → v0.1.6). Four new structures (Trophy Lodge, Springwater Pool, Spring Cascade,
-Trading Post) rounded out the deck, and effect text was standardized across every card.</p>
+integrated structure deck/discard and Invent action, <strong>box lid and bottom artwork</strong> (also
+made with Gemini) for the TGC retail box, printed <strong>worker chits</strong>, and the first real
+<strong>rulebook</strong> (drafts v0.1.1 → v0.1.6). Four new structures (Trophy Lodge, Springwater
+Pool, Spring Cascade, Trading Post) rounded out the deck, and effect text was standardized across every
+card.</p>
 
 <div class="callout problem">
-  <strong>An experiment we reverted.</strong> We tried having the endgame's <em>entry</em> fire all
-  the "at 0 fish / pass-0" freebie effects at once. In testing it distorted the final turns — a
-  burst of free value that rewarded whoever happened to hold those cards rather than good play. We
-  <strong>reverted it the same week</strong> and put more rigorous balance testing in place for the
-  next endgame idea. This was the first clear signal that the
-  <em>endgame itself</em> — not the cards — was the real problem.
+  <strong>An experiment I reverted.</strong> I tried having the endgame's <em>entry</em> fire all
+  the "at 0 fish / pass-0" freebie effects at once. In testing it distorted the final turns with a
+  burst of free value that rewarded whoever happened to hold those cards rather than good play. I
+  <strong>reverted it the same week</strong> and set up more rigorous balance testing for the next
+  endgame idea. This was the first clear sign that the problem was the <em>endgame itself</em>, not
+  the cards.
 </div>
 
 <h2>Week of June 9 <span class="wk">— into the contest</span></h2>
 
 <div class="callout">
   <strong>Milestone — contest entry.</strong> On [2026-06-09] River Bankers was
-  <strong>entered into the TGC "Everything Has a Price" contest</strong>, the finish line the whole
-  project had been aimed at. The entry followed a <strong>TGC community-verified test that scored
-  118 / 120</strong> — outside validation that the game held together before it went in.
+  <strong>entered into the TGC "Everything Has a Price" contest</strong>, the goal the whole
+  project had been aimed at. Before entering, it went through a <strong>TGC community-verified test
+  and scored 118 / 120</strong>, an outside check that the game held together.
 </div>
 
 <p>With the prototype ordered and the game entered, attention turned to presentation
 (<strong>TGC shop assets</strong>, a <strong>promo video</strong>) and one meaningful new mechanic:</p>
 <ul>
-  <li><strong>Confluence</strong> — pay fish to run a <em>single</em> auction across two material
+  <li><strong>Confluence:</strong> pay fish to run a <em>single</em> auction across two material
       cards of the same item type, pooling their icons into one larger contested grab. It gives
       players a way to <em>force</em> a big fight instead of waiting for supply to stack up
       naturally.</li>
   <li><strong>Double Vision</strong> shipped as an experimental optional rule (combined placement,
-      clockwise), and the AI was taught to reach the Tow Line / Salmon Run actions it had been
-      ignoring — an AI blind spot that had been quietly skewing balance data.</li>
+      clockwise), and the AI was taught to use the Tow Line / Salmon Run actions it had been
+      ignoring. That blind spot had been skewing the balance data.</li>
 </ul>
 
 <h2>Week of June 16 <span class="wk">— the endgame overhaul</span></h2>
 
-<p>The headline of the whole project — and it was driven by the game's <strong>first in-person
+<p>This was the biggest change of the project, and it came out of the game's <strong>first in-person
 playtest</strong>. On [2026-06-16] the physical prototype hit the table with friends for the first
-time (every prior playtest had been against the computer in the digital prototype), and the human table reported the
-same feeling the sim never could: the game <em>should</em> wrap up about when the material deck ran
+time (every earlier playtest had been against the computer in the digital prototype). The players
+noticed something the sim couldn't: the game <em>should</em> wrap up about when the material deck ran
 dry, but the old "snap all pawns to 1, 2, 3… then grind to space 59" ending dragged well past that
-point. The overhaul landed the very next day.</p>
+point. I reworked the endgame the next day.</p>
 
 <div class="callout">
   <strong>The redesign:</strong> end on a <strong>finish line</strong>, not on the deck. Players race
   toward a fish-track target; crossing it retires you; when all have retired everyone takes one last
-  build, then scores. The deck running out no longer ends the game — but once it's empty the active
-  player <strong>drifts +1 fish per turn</strong> so the dead-board tail rushes to a close instead of
+  build, then scores. The deck running out no longer ends the game, but once it's empty the active
+  player <strong>drifts +1 fish per turn</strong> so the last stretch closes quickly instead of
   grinding.
 </div>
 
-<p>The rework cascaded into several supporting changes:</p>
+<p>The rework led to several supporting changes:</p>
 <ul>
-  <li><strong>Lapping / exhaustion was removed entirely</strong> — with a hard finish line you pass 0
-      at most once or twice, so the lap-out safety net became dead weight. Pawns now just
+  <li><strong>Lapping / exhaustion was removed entirely.</strong> With a hard finish line you pass 0
+      at most once or twice, so the lap-out safety net was no longer needed. Pawns now just
       <strong>flip to a "+60" side</strong> after a lap so their true position stays readable.</li>
-  <li>Fish lines were set to <strong>59 / 89 / 119</strong> (2P/3P/4P) — tuned so a single printed
+  <li>Fish lines were set to <strong>59 / 89 / 119</strong> (2P/3P/4P), tuned so a single printed
       "+60" chit exactly covers the second lap.</li>
   <li><strong>Five "pass-0" cards were reworked.</strong> The new endgame capped laps, which
-      <em>gutted</em> cards that could only fire "at 0 on the fish track" — they'd get one shot at the
-      very end. We converted them to <strong>once-per-game abilities</strong>. Mill Wheel's old
-      board-clamp would have actively <em>blocked</em> a player from finishing, so it was rebuilt as a
+      <em>gutted</em> cards that could only fire "at 0 on the fish track": they'd get one shot at the
+      very end. I converted them to <strong>once-per-game abilities</strong>. Mill Wheel's old
+      board-clamp would have <em>blocked</em> a player from finishing, so it was rebuilt as a
       copy-your-neighbor card.</li>
 </ul>
 
 <h3>Min-Invent, and other race-tuning</h3>
 <div class="callout problem">
   <strong>Problem the finish line exposed:</strong> a player with nothing to build could sit at
-  Invent-for-1, drawing a card and inching forward one space at a time — a slow "draw one, inch
-  forward" grind right where the game most wants to end.
+  Invent-for-1, drawing a card and inching forward one space at a time, right where the game most
+  wants to end.
 </div>
 <p><strong>Fix: Invent now costs at least 2 fish</strong> (choose N = 2–5, was 1–5). A stuck player
 advances to the line faster without changing how much anyone actually builds. The same week added a
@@ -302,26 +307,26 @@ displaced card back into the deck (matching Flush's recycle rule). Starting play
 <p>Two 4-player playtests drove a final endgame recalibration:</p>
 <ul>
   <li>The fish line moved from a <strong>uniform 119</strong> to a climbing <strong>89/109/119</strong>,
-      then — once the AI over-bidding fix below cleaned up the data — to a <strong>flat 90 at every
-      player count</strong>, paired with the
-      <strong>deck-empty +1 drift</strong> and a fix so <strong>no two pawns share a finish space</strong>.
-      Flat-90 landed games at roughly 30 / 40 / 55 minutes (2P/3P/4P). Why one line works at every
-      count: a larger board at more players takes longer to mine out, but the extra workers and richer
-      auctions carry every pawn to the line at about the same depth — so a single flat line ends all
-      counts organically, by pawns crossing, rather than stalling on a depleted board.</li>
+      then, once the AI over-bidding fix below cleaned up the data, to a <strong>flat 90 at every
+      player count</strong>, paired with the <strong>deck-empty +1 drift</strong> and a fix so
+      <strong>no two pawns share a finish space</strong>. Flat-90 landed games at roughly 30 / 40 / 55
+      minutes (2P/3P/4P). One line works at every count because, although a larger board at more
+      players takes longer to mine out, the extra workers and richer auctions carry every pawn to the
+      line at about the same depth. So a single line ends every count by pawns crossing it, rather than
+      by stalling on a depleted board.</li>
   <li>An <strong>AI over-bidding fix</strong> plus worker/endgame recalibration cleaned up the
-      simulation baseline the balance data rides on — and reversed May's 4-player worker trim:
+      simulation baseline the balance data depends on. It also reversed May's 4-player worker trim:
       <strong>every player count now starts with the full 8 workers</strong>.</li>
   <li>A <strong>uniform rule</strong> was written down and enforced everywhere: <em>a card's own
-      effects never apply to the build that creates it.</em> This killed a class of self-referential
+      effects never apply to the build that creates it.</em> This removed a class of self-referential
       edge cases that had been handled inconsistently.</li>
 </ul>
 
 <div class="callout">
-  <strong>Bringing it to the table online.</strong> Mid-week we began building a version of the game
-  for <strong>BoardGameArena</strong>, so it could be played online against real opponents. Beyond
-  reaching more players, this rebuild earned its keep as a <em>rules auditor</em>: re-creating every
-  card effect from a blank slate forced us to pin down ambiguities the original prototype had let
+  <strong>Bringing it to the table online.</strong> Mid-week I began building a version of the game
+  for <strong>BoardGameArena</strong> with Claude Code, so it could be played online against real
+  opponents. Beyond reaching more players, the rebuild worked as a <em>rules audit</em>: re-creating
+  every card effect from scratch forced me to pin down ambiguities the original prototype had let
   slide.
 </div>
 
@@ -332,36 +337,35 @@ displaced card back into the deck (matching Flush's recycle rule). Starting play
 
 <div class="callout">
   <strong>Milestone — BoardGameArena Alpha.</strong> On [2026-06-30], with the full game ported and
-  playable online, we <strong>requested Alpha review status on BoardGameArena</strong> — the step that
-  opens the game to real online opponents beyond the design table.
+  playable online, I <strong>requested Alpha review status on BoardGameArena</strong>, the step that
+  opens the game to online opponents beyond my own table.
 </div>
 
-<p>Preparing for that review, the online build surfaced a set of rules questions that we answered
-<em>consistently across every version of the game</em> — the online play, the prototype, and the
-rulebook all kept in step:</p>
+<p>Preparing for that review, the online build raised a set of rules questions, and I answered each
+one the same way in every version of the game (online, prototype and rulebook):</p>
 <ul>
   <li><strong>Confluence</strong> effect text nailed down to the min-cost rule.</li>
-  <li><strong>Final builds skip "when built" effects</strong> — the last-build coda shouldn't trigger
+  <li><strong>Final builds skip "when built" effects</strong>, so the last build doesn't trigger
       a fresh cascade of on-build value.</li>
   <li>The river-card <strong>"Auction" action was renamed "Swim"</strong> to stop colliding with the
       generic auction concept.</li>
   <li><strong>Mill Wheel's copy</strong> now picks the most beneficial effect, and <strong>Slipstream
-      was pulled from the BGA port</strong> — its "take a turn immediately after another player"
-      queue-jump has no clean realization in BGA's turn model.</li>
+      was pulled from the BGA port</strong>, because its "take a turn immediately after another player"
+      queue-jump doesn't fit BGA's turn model.</li>
 </ul>
 
 <h3>A card designed for two players <span class="tag">the last mechanic</span></h3>
 <div class="callout problem">
-  <strong>Problem:</strong> at 2 players the material market flattens — with only two bidders,
+  <strong>Problem:</strong> at 2 players the material market flattens. With only two bidders,
   mid-game contention thins out and two of the wildcard-less materials (stones, vines) rarely fight.
 </div>
 <p><strong>Bramble Shoal</strong> is a 2-player-only card: at 2P the two vanilla 5-icon cards on
 stones and vines (Rocky Shoal, Trailing Vine) come out and are replaced by a single shared
-stones/vines wild, manufacturing contention at exactly the count where the market goes quiet — and
-completing the symmetric set of three wildcard pairs (logs/reeds, clay/mud, stones/vines). It ships
-with a green "2P" badge; its two displaced cards now carry matching <strong>"3+" badges</strong> so
-players know to pull them at two players. The auction engine also learned to support
-<strong>multiple simultaneous Spy Mound / Quick Strike deferrers</strong>, matching the BGA build.</p>
+stones/vines wild. That adds contention at exactly the count where the market goes quiet, and it
+completes the set of three wildcard pairs (logs/reeds, clay/mud, stones/vines). It ships with a green
+"2P" badge; its two displaced cards now carry matching <strong>"3+" badges</strong> so players know to
+pull them at two players. The auction engine also learned to support <strong>multiple simultaneous Spy
+Mound / Quick Strike deferrers</strong>, matching the BGA build.</p>
 
 <div class="phase">Phase III · Polish for print (July)</div>
 
@@ -369,13 +373,13 @@ players know to pull them at two players. The auction engine also learned to sup
 
 <div class="callout">
   <strong>Outside eyes.</strong> On [2026-07-03] River Bankers came back from
-  <strong>The Game Crafter&rsquo;s Sanity Test</strong> — an independent review of the rulebook and
-  shop listing — with a score of <strong>77/100</strong> (&ldquo;an auction game with a charming
+  <strong>The Game Crafter&rsquo;s Sanity Test</strong>, an independent review of the rulebook and
+  shop listing, with a score of <strong>77/100</strong> (&ldquo;an auction game with a charming
   theme and professional presentation&rdquo;, reviewed by Chris Aylott). It praised the writing,
-  setup, and layout, and handed us a punch-list of concrete fixes. <strong>Everything in v0.2 is a
-  response to that review</strong> (cross-checked against two rulebook-writing guides — University
+  setup, and layout, and handed me a list of concrete fixes. <strong>Everything in v0.2 is a
+  response to that review</strong>, cross-checked against two rulebook-writing guides (University
   XP&rsquo;s <em>What Makes a Good Rule Book</em> and The Indie Game Report&rsquo;s <em>Rulebook
-  Cookbook</em>), so the game got sharper on the page without the rules changing underneath.
+  Cookbook</em>). The rules didn't change; the page got clearer.
 </div>
 
 <p>The review scored <strong>Rules 66/80</strong> and <strong>Shop Presentation 11/20</strong>, and
@@ -387,60 +391,60 @@ below work through that list.</p>
 <ul>
   <li><strong>The sideways auction chit.</strong> The reviewer caught that the auction-chit picture
       &ldquo;seems to be sideways.&rdquo; It was: the chit reuses the material-deck-back river scene,
-      which is deliberately rotated to fill the tall 1&times;2&Prime; token — so on the page it read
-      as a turned-on-its-side landscape. In the rulebook it now shows <strong>upright</strong> and is
+      which is deliberately rotated to fill the tall 1&times;2&Prime; token, so on the page it read as
+      a landscape turned on its side. In the rulebook it now shows <strong>upright</strong> and is
       <strong>sized to scale</strong> against the material card beside it.</li>
   <li><strong>Labeled card anatomy.</strong> The review wanted more diagrams and a component-anatomy
       treatment (echoing both writing guides). The rulebook now has <strong>numbered-callout
-      diagrams</strong> naming the parts of a structure card and of a material card — the kind of
+      diagrams</strong> naming the parts of a structure card and of a material card, the kind of
       &ldquo;what am I looking at&rdquo; reference a first-time reader reaches for.</li>
   <li><strong>Icon legend.</strong> A key for the four worker chits and six material icons now sits
       in the Quick reference, so the symbols in the tables and on the cards are all decodable in one
       place.</li>
   <li><strong>Every component pictured.</strong> An audit turned up two components that were
-      described but never shown — the <strong>fish-track pawn</strong> (now front-and-&ldquo;+60&rdquo;-back,
+      described but never shown: the <strong>fish-track pawn</strong> (now front-and-&ldquo;+60&rdquo;-back,
       so the flip mechanic is visible) and the <strong>blank chit</strong>. Both had art sitting
       unused in the repo; they&rsquo;re now on the page.</li>
   <li><strong>A summary of play up front.</strong> The reviewer wanted the reader oriented with a
-      summary <em>before</em> the detailed &ldquo;game elements&rdquo; — the same &ldquo;game
-      overview&rdquo; both writing guides call for. A tight <strong>How the game plays</strong>
+      summary <em>before</em> the detailed &ldquo;game elements&rdquo;, the same &ldquo;game
+      overview&rdquo; both writing guides call for. A short <strong>How the game plays</strong>
       section now precedes the details: no rounds, one action a turn, fish as cost-and-clock, build
       for VP, finish-line ending.</li>
   <li><strong>A thematic cover intro.</strong> The cover led with mechanics (&ldquo;bid your workers
       on materials&hellip; every action costs fish&rdquo;). Following the Cookbook&rsquo;s note that a
       thematic intro should read like advertising copy and never name game terms, it now sets the
-      scene instead — beaver, otter, muskrat, and mink racing to raise the finest works on the
+      scene instead: beaver, otter, muskrat, and mink racing to raise the finest works on the
       riverbank.</li>
-  <li><strong>A &ldquo;show the final state&rdquo; setup diagram.</strong> Both guides — and the
-      reviewer&rsquo;s note on setup pictures — ask for a picture of the completed setup. The plain
+  <li><strong>A &ldquo;show the final state&rdquo; setup diagram.</strong> Both guides, and the
+      reviewer&rsquo;s note on setup pictures, ask for a picture of the completed setup. The plain
       side-by-side board shots are replaced by a single <strong>laid-out-table</strong> diagram: the
       material deck and three face-up Headwaters cards, an empty river, the structure deck with all
       pawns stacked on space 0, and a player&rsquo;s eight workers, three-card hand, and drafted
-      starter — each labeled and keyed.</li>
+      starter, each labeled and keyed.</li>
   <li><strong>The endgame stands out.</strong> The reviewer found the endgame &ldquo;gets a little
-      lost on the page&rdquo; and suggested a separate page or a stronger header — so it got both: its
-      own page, opened by a <strong>distinctive banner header</strong> that reads at a glance.</li>
+      lost on the page&rdquo; and suggested a separate page or a stronger header, so it got both: its
+      own page, opened by a <strong>distinctive banner header</strong>.</li>
   <li><strong>A worked-auction walkthrough.</strong> The reviewer asked for &ldquo;a couple of visual
-      examples of play.&rdquo; A three-panel auction — a card comes up, secret bids are revealed, then
-      workers pay and place while the card drifts downstream — now shows the core loop in pictures,
-      and neatly fills the page the endgame&rsquo;s new page-break had emptied.</li>
-  <li><strong>A table of contents and page numbers.</strong> The reviewer&rsquo;s top structural note
-      — echoed by both guides — was that a rulebook this size wants a table of contents. There&rsquo;s
-      now a short <strong>Contents</strong> box up front and a page number on every content page, so
-      any section is a glance away. Inline cross-references were converted from &ldquo;at the
-      back&rdquo;/&ldquo;next page&rdquo; to real page numbers.</li>
+      examples of play.&rdquo; A three-panel auction (a card comes up, secret bids are revealed, then
+      workers pay and place while the card drifts downstream) now shows the core loop in pictures,
+      and fills the page that the endgame&rsquo;s new page break had emptied.</li>
+  <li><strong>A table of contents and page numbers.</strong> The reviewer&rsquo;s top structural note,
+      echoed by both guides, was that a rulebook this size wants a table of contents. There&rsquo;s
+      now a short <strong>Contents</strong> box up front and a page number on every content page.
+      Inline cross-references were converted from &ldquo;at the back&rdquo;/&ldquo;next page&rdquo;
+      to real page numbers.</li>
   <li><strong>Glossary and consistent wording.</strong> A short glossary near the back defines the
       coined terms, and a vocabulary pass settled on one word per thing (both guides warn against
       alternating synonyms): the fish-track piece is always the <em>pawn</em>, river cards
       <em>slide</em>, an <em>icon</em> is the circle a worker covers while an <em>item</em> is the
       abstract unit it yields, and the bidding pieces are <em>worker tokens</em>.</li>
   <li><strong>Setup builds the deck by its badges.</strong> The old &ldquo;deck size by player
-      count&rdquo; lookup box is gone; setup now just reads each card&rsquo;s corner badge — un-badged
+      count&rdquo; lookup box is gone. Setup now just reads each card&rsquo;s corner badge: un-badged
       cards are always in, <em>3+</em> cards join at three or four players, <em>4P</em> cards at four,
-      and the <em>2P</em> card only at two — so the market is assembled the same way it&rsquo;s
+      and the <em>2P</em> card only at two. The market is assembled the same way it&rsquo;s
       explained.</li>
   <li><strong>A clarity-and-accuracy pass.</strong> A read-through tightened the wording throughout
-      and corrected a handful of imprecise lines — the goal statement, the Headwaters description, what
+      and corrected a handful of imprecise lines: the goal statement, the Headwaters description, what
       a per-item cost actually charges (each worker you <em>bid</em>, not only the ones that win), and
       a note that a wildcard worker counts as one of its two materials but never both.</li>
 </ul>
@@ -449,26 +453,25 @@ below work through that list.</p>
 
 <h2>Week of July 6 <span class="wk">— the first full table, and a way to watch it</span></h2>
 
-<p>A milestone the whole project had been building toward, quietly: the <strong>first game
-played all the way to scoring on Board Game Arena (in private Alpha) by real, independent
-opponents</strong> — three friends each playing their own seat, not me driving three browser
-tabs. It reached the finish line, the retire cascade fired,
-the final builds resolved, and it ranked. Nothing broke. But the more interesting thing is what we
-could do <em>with</em> it.</p>
+<p>An important milestone this week: the <strong>first game played all the way to scoring on Board
+Game Arena (in private Alpha) by real, independent opponents</strong>. Three friends each played their
+own seat, rather than me driving three browser tabs. It reached the finish line, the retire cascade
+fired, the final builds resolved, and it ranked without errors. The more useful part was what I could
+do <em>with</em> the result.</p>
 
-<p>Alongside the game we built a small <strong>telemetry pipeline</strong>: it downloads a finished
+<p>Alongside the game I built a small <strong>telemetry pipeline</strong>: it downloads a finished
 BGA table's stats and its full move log, then lays that single real game on top of the distribution
 from <strong>four thousand</strong> AI-vs-AI games of the simulator. For two months the question about
-the sim was &ldquo;does it match the rules?&rdquo; Now it becomes a sharper one — <em>does real human
-play match the model we've been balancing against?</em></p>
+the sim had been &ldquo;does it match the rules?&rdquo; Now I could ask whether <em>real human play
+matches the model I've been balancing against</em>.</p>
 
-<p>The first answer is a clean split: <strong>the game predicts outcomes well and process poorly.</strong>
-Where players <em>finished</em> — winner on 25 VP, a 14-point spread from first to last — sits right
-under the peak of the simulated curve. But <em>how</em> they got there was nothing like the bots. This
-table had <strong>17 jammed (overbid) auctions against a simulated mean of about five</strong> — a
-game more than three standard deviations more contentious than anything the AI plays. And that one
-behavior explains all the rest: more jams means fewer clean auctions, fewer icons actually claimed
-(60 against a typical 85), and a noticeably shorter game.</p>
+<p>The first answer was a clear split: <strong>the sim predicted the outcome well and the process
+poorly.</strong> The final results (winner on 25 VP, a 14-point spread from first to last) sit right
+under the peak of the simulated curve. But <em>how</em> the players got there was nothing like the
+bots. This table had <strong>17 jammed (overbid) auctions against a simulated mean of about
+five</strong>, more than three standard deviations above anything the AI plays. That one behavior
+explains the rest: more jams meant fewer clean auctions, fewer icons claimed (60 against a typical 85),
+and a noticeably shorter game.</p>
 
 <div class="charts">
   <div class="chart-legend"><span class="lg-bar">▮</span> 4000 simulated 3P games &nbsp; <span class="lg-act">▏</span> the actual game &nbsp; ┈ sim mean &nbsp; <em>z = std-devs from the sim mean</em></div>
@@ -477,34 +480,33 @@ behavior explains all the rest: more jams means fewer clean auctions, fewer icon
 </div>
 
 <div class="callout">
-  <strong>Back to the founding question.</strong> The whole design rests on <em>every bid should hurt
-  in time, not cash</em> — you pay for a grab by falling to the back of the turn queue. These three
-  humans treated that tempo cost as cheap and piled into auction after auction; the fish-frugal AI
-  hangs back and bids clean. So either the bots are <em>under</em>-contesting the market, or real
-  players haven't yet felt how much a jam sets them back — and both readings point at the same lever,
-  the auction bidding heuristic in the sim. That's the first genuinely data-driven balance question
-  the game has raised.
+  <strong>Back to the founding question.</strong> The design rests on the idea that <em>every bid
+  should cost time, not cash</em>: you pay for a grab by falling to the back of the turn queue. These
+  three players treated that tempo cost as cheap and piled into auction after auction, while the
+  fish-frugal AI hangs back and bids cleanly. Either the bots are <em>under</em>-contesting the market,
+  or real players haven't yet felt how much a jam sets them back. Both readings point at the same thing
+  to adjust, the auction bidding heuristic in the sim. It was the first balance question the game had
+  raised from real play data.
 </div>
 
-<p class="note">One game is one draw — every figure above is a single table against a distribution,
-not a trend. The amber marker only becomes a shape of its own once several finished games stack up.
-But it's the first time real play has talked back to the model, and it had something to say.</p>
+<p class="note">One game is one sample. Every figure above is a single table against a distribution,
+not a trend, and the actual-game marker only becomes a distribution of its own once several finished
+games stack up. Still, it was the first time real play could be checked against the model.</p>
 
 <h2>Week of July 11 <span class="wk">— Alpha ships its first fix back</span></h2>
 
-<p>Last week's entry ended on a promise: now that real games talk back to the model, the model can be
-corrected. This week that happened for the first time &mdash; and it came not from the telemetry
-distributions but from a player simply <em>noticing something felt unfair</em>. The card in question is
-<strong>Channel Clearer</strong>, the muskrat starter that lets you pluck an opponent's worker off a
-Reed card and hand it back to them. On the tabletop and in the simulator it fires <em>once</em> at the
-start of your turn. But the Board Game Arena port had quietly implemented it as a <em>repeatable</em>
-turn-start ability &mdash; and for free. In Alpha a muskrat could sweep <em>every</em> opponent Reed
-worker off the river, every single turn, at no cost. It read as mean, and it played as dominant.</p>
+<p>Last week's entry ended with the idea that real games could now be used to correct the model. This
+week that happened for the first time, though the correction came from a player noticing that something
+felt unfair rather than from the telemetry. The card in question is <strong>Channel Clearer</strong>,
+the muskrat starter that lets you pluck an opponent's worker off a Reed card and hand it back to them.
+On the tabletop and in the simulator it fires <em>once</em> at the start of your turn. But the Board
+Game Arena port had implemented it as a <em>repeatable</em> turn-start ability, and a free one. In
+Alpha a muskrat could sweep <em>every</em> opponent Reed worker off the river, every turn, at no cost.
+It was unpleasant to play against and too strong.</p>
 
-<p>The interesting part is that the simulator had never caught this, because the simulator's own draft
-AI doesn't <em>want</em> Channel Clearer &mdash; it reaches for Mud Burrow every time. So to measure
-the card at all we had to force the muskrat to run it, then compare four versions of the rule across
-four thousand games apiece:</p>
+<p>The simulator had never caught this, because its draft AI doesn't <em>want</em> Channel Clearer; it
+picks Mud Burrow every time. To measure the card at all I had to force the muskrat to take it, then
+compare four versions of the rule across four thousand games apiece:</p>
 
 <table>
   <thead><tr><th>Rule variant</th><th>4P win% (fair = 25%)</th><th>3P win% (fair = 33%)</th></tr></thead>
@@ -516,60 +518,57 @@ four thousand games apiece:</p>
   </tbody>
 </table>
 
-<p>The repeatable version is plainly out of band &mdash; six points of free win-rate is exactly the
-&ldquo;feels unfair&rdquo; the Alpha player reported, quantified. Capping it at once per turn does the
-heavy lifting on its own. The question the player actually asked &mdash; <em>would charging fish be
-more balanced?</em> &mdash; has a subtler answer: a 1-fish cost isn't dramatically better than free, but
-it's the <em>steadiest</em> option, the only one inside &plusmn;1.5 points at <em>both</em> player
-counts. And it carries a bonus: the beaver's <strong>Tail Slap</strong>, the game's only other
-start-of-turn ability, already costs 1 fish and fires once per turn. Making Channel Clearer match it
-turns two one-off special cases into a single, learnable rule &mdash; <em>start-of-turn abilities cost a
-fish and fire once.</em></p>
+<p>The repeatable version is clearly out of band. Six points of free win rate matches the
+&ldquo;feels unfair&rdquo; report from the Alpha player. Capping it at once per turn does most of the
+work on its own. The player's actual question, <em>would charging fish be more balanced?</em>, has a
+less obvious answer: a 1-fish cost isn't dramatically better than free, but it's the
+<em>steadiest</em> option, the only one within &plusmn;1.5 points at <em>both</em> player counts. It
+also matches the beaver's <strong>Tail Slap</strong>, the game's only other start-of-turn ability,
+which already costs 1 fish and fires once per turn. Making Channel Clearer match it turns two special
+cases into one rule that's easy to learn: <em>start-of-turn abilities cost a fish and fire
+once.</em></p>
 
 <p>So v0.3's headline change: Channel Clearer now reads <em>&ldquo;pay 1 fish to discard 1 worker from
-any Reeds river card (not a wild card)&hellip; once per turn.&rdquo;</em> The fix went in four places at
-once &mdash; the printed card, the web prototype, the simulator, and the BGA port &mdash; because the
-whole point of this month's work is that those four should never again disagree about what a card does.
-The first time a discrepancy between them mattered, it cost a muskrat's opponents a fair game; the
-telemetry pipeline exists so the next one gets caught in software instead of at the table.</p>
+any Reeds river card (not a wild card)&hellip; once per turn.&rdquo;</em> The fix went into four places
+at once (the printed card, the web prototype, the simulator, and the BGA port), because the point of
+this month's work was that those four should never again disagree about what a card does. This
+mismatch cost a muskrat's opponents a fair game; the telemetry pipeline exists so the next one is caught
+in software instead of at the table.</p>
 
-<p>Writing the fix surfaced a smaller, sharper question: does &ldquo;a Reeds card&rdquo; include
-<strong>Driftwood Tangle</strong>, the Logs/Reeds <em>wild</em>? The honest answer is that a wild card
-has no primary material &mdash; its two materials are equal &mdash; so it shouldn't count as an exact
-&ldquo;Reeds card&rdquo; at all, and Confluence had already settled this precedent by refusing wilds as
-same-material pairs. The lesson generalized into a rule for the whole codebase: <em>any effect that
-tests a card's material must decide, explicitly, whether wilds are in or out</em> &mdash; never lean on
-which of a wild's two materials happens to be printed first. Channel Clearer now excludes them by name,
-in code and on the card.</p>
+<p>Writing the fix raised a smaller question: does &ldquo;a Reeds card&rdquo; include
+<strong>Driftwood Tangle</strong>, the Logs/Reeds <em>wild</em>? A wild card has no primary material
+(its two materials are equal), so it shouldn't count as a &ldquo;Reeds card&rdquo; at all, and
+Confluence had already set this precedent by refusing wilds as same-material pairs. That became a rule
+for the whole codebase: <em>any effect that tests a card's material must decide explicitly whether
+wilds are in or out</em>, rather than relying on which of a wild's two materials happens to be printed
+first. Channel Clearer now excludes them by name, in code and on the card.</p>
 
 <h2>Week of July 20 <span class="wk">— teaching the model to overbid, and a floor for the initiator</span></h2>
 
-<p>Two threads this week, and they turned out to depend on each other. The first was a nagging
-credibility problem with the simulator: its default AI is a cautious, worker-hoarding bidder that
-jams an auction only about <strong>13%</strong> of the time, while the humans playing on Board Game
-Arena jam roughly <strong>half</strong> their auctions. A model that never overbids can't be trusted
-to evaluate any rule whose whole purpose is to handle overbidding &mdash; so before touching the
-rules we spent the week making the sim bid more like a person.</p>
+<p>Two threads this week, and they turned out to depend on each other. The first was a credibility
+problem with the simulator: its default AI is a cautious, worker-hoarding bidder that jams an auction
+only about <strong>13%</strong> of the time, while the humans playing on Board Game Arena jam roughly
+<strong>half</strong> their auctions. A model that never overbids can't be trusted to evaluate a rule
+whose purpose is to handle overbidding, so before touching the rules I spent the week making the sim
+bid more like a person.</p>
 
-<p>That meant two new behavioral knobs rather than a single &ldquo;play worse&rdquo; switch.
+<p>That meant two new behavioral settings rather than a single &ldquo;play worse&rdquo; switch.
 <strong>OVERBID</strong> makes bidders speculatively pile on a contested card past what pure worker
 economy would justify; <strong>recall reluctance</strong> stops them from perfectly recalling and
 re-spending workers to dodge a jam the way the optimizer does. Bundled together as a
-<strong>&ldquo;human&rdquo; profile</strong>,
-they pull the simulated jam rate up out of the cautious-AI basement and into the neighborhood of what
-the live telemetry actually shows. It's still a caricature of a real player, but it's a caricature that
-overbids &mdash; which is exactly the regime the next question lived in.</p>
+<strong>&ldquo;human&rdquo; profile</strong>, they raise the simulated jam rate to roughly what the
+live telemetry shows. It's still a rough approximation of a real player, but it overbids, and that was
+what the next question needed.</p>
 
 <p>That question: in a bad jam, the player who <em>paid to trigger the auction</em> can walk away with
-nothing. Because the initiator must always bid at least one worker, and because an auction can be
-overbid so heavily that <em>no one</em> clinches a single item, you could spend a worker (and its fish)
-to open a card and get precisely nothing for it. On the tabletop this reads as a feel-bad; in a 3- or
-4-player game it happens often enough to matter. The fix is small and, we think, intuitive: a
-<strong>first-mover advantage</strong>. When an auction would otherwise leave everyone empty-handed, the
-initiator still claims one item as a consolation prize. A full jam no longer punishes the player who
-opened the card.</p>
+nothing. The initiator must always bid at least one worker, and an auction can be overbid so heavily
+that <em>no one</em> clinches a single item, so you could spend a worker (and its fish) to open a card
+and get nothing for it. On the tabletop that feels bad, and in a 3- or 4-player game it happens often
+enough to matter. The fix is small and, I think, intuitive: a <strong>first-mover advantage</strong>.
+When an auction would otherwise leave everyone empty-handed, the initiator still claims one item as a
+consolation prize, so a full jam no longer punishes the player who opened the card.</p>
 
-<p>With the human profile in place we could finally measure it honestly (off&nbsp;&rarr;&nbsp;on):</p>
+<p>With the human profile in place I could finally measure it properly (off&nbsp;&rarr;&nbsp;on):</p>
 
 <table>
   <thead><tr><th>Players</th><th>Jam rate</th><th>Builds / player</th><th>Turns</th></tr></thead>
@@ -580,40 +579,38 @@ opened the card.</p>
   </tbody>
 </table>
 
-<p>The 2-player row is the tell: the rule is <em>inert</em> there. With only two capped bidders a full
-jam essentially never happens, so the consolation never fires and nothing moves. At 3 and 4 players it's
-a genuine economic lever &mdash; it rescues one to two dead auctions per game, roughly a third more
-structures get built per player, and (a second-order surprise) the jam rate itself falls by half, because
-rescued initiators hold different materials and the whole downstream bidding cascade shifts. Games also
-run longer and score higher, which is the honest cost to weigh: at 45 seconds a turn the 4-player game
-grows from about 42 to 53 minutes. We shipped it as always-on in the BGA port and the printed rules, and
-&mdash; because the model was finally trustworthy on this exact axis &mdash; as an A/B toggle in the web
-prototype so it can keep being second-guessed. A separate fairness sweep (20k games per config) confirmed
-it introduces no first-player advantage.</p>
+<p>The 2-player row shows the rule does nothing there. With only two capped bidders a full jam
+essentially never happens, so the consolation never fires. At 3 and 4 players it has a real economic
+effect: it rescues one to two dead auctions per game, and players build roughly a third more
+structures. Less expected, the jam rate itself falls by half, because rescued initiators hold different
+materials and that changes the bidding that follows. Games also run longer and score higher, and that
+is the cost: at 45 seconds a turn the 4-player game grows from about 42 to 53 minutes. I made it
+always-on in the BGA port and the printed rules, and, since the model was now reliable on this exact
+question, an A/B toggle in the web prototype so it can keep being tested. A separate fairness sweep
+(20k games per config) confirmed it introduces no first-player advantage.</p>
 
 <div class="phase">Phase V &middot; The wait, and the verdict (August)</div>
 
-<h2>Week of July 27 <span class="wk">— the entry freezes, and two honest opponents</span></h2>
+<h2>Week of July 27 <span class="wk">— the entry freezes, and two opponent models</span></h2>
 
 <p>The contest deadline passed on <strong>[2026-07-27]</strong>, and with it the game froze: entries
-and their shop pages have to stay unchanged until finalists are announced. That turned the following
-fortnight into an unusual kind of design time &mdash; no shipping, only understanding. So we went back
-to the thing that had been bothering us since the first-mover work: the simulator's idea of a
-&ldquo;human&rdquo; was a single hand-tuned preset, and a single preset is an opinion, not a
-measurement.</p>
+and their shop pages have to stay unchanged until finalists are announced. That made the next two weeks
+a different kind of design time, with nothing to ship and time to study the data. So I went back to
+something that had bothered me since the first-mover work: the simulator's idea of a
+&ldquo;human&rdquo; was a single hand-tuned preset, which is an opinion, not a measurement.</p>
 
 <p>It became <strong>two</strong> named baseline models, both fitted to the same six real Board Game
-Arena games and both matching them about equally well &mdash; which is exactly the point. They disagree
-about <em>why</em> they match. <strong>Friendly</strong> expects rivals to claim their share and bids
-around them, treating workers as liquid and recalling freely to fund a bid. <strong>Greedy</strong>
-bids as though rivals will stay out, never voluntarily recalls, and refills its supply only by
-building. If a rule change looks safe under one and not the other, it hasn't really been tested.
-(A measurement bug fell out of this too: the comparison tool had been running the untuned AI while the
-histogram tool ran the tuned one, so the two had been quietly fitting different bidders.)</p>
+Arena games and both matching them about equally well. That was the point: they disagree about
+<em>why</em> they match. <strong>Friendly</strong> expects rivals to claim their share and bids around
+them, treating workers as liquid and recalling freely to fund a bid. <strong>Greedy</strong> bids as
+though rivals will stay out, never voluntarily recalls, and refills its supply only by building. If a
+rule change looks safe under one and not the other, it hasn't really been tested. (This also exposed a
+measurement bug: the comparison tool had been running the untuned AI while the histogram tool ran the
+tuned one, so the two had been fitting different bidders.)</p>
 
-<p>The second step was per-seat profiles &mdash; one seat playing strategy X against a field of
-greedy &mdash; which finally let us ask what a <em>bad</em> strategy costs. Seat-0 win rate against a
-greedy field, 3,000 games a cell, versus fair share:</p>
+<p>The second step was per-seat profiles, with one seat playing strategy X against a field of greedy
+players. That let me ask what a <em>bad</em> strategy costs. Seat-0 win rate against a greedy field,
+3,000 games a cell, versus fair share:</p>
 
 <table>
   <thead><tr><th>Seat-0 strategy</th><th>2P</th><th>3P</th><th>4P</th></tr></thead>
@@ -626,14 +623,14 @@ greedy field, 3,000 games a cell, versus fair share:</p>
   </tbody>
 </table>
 
-<p>Two findings we like. <strong>Over-committing is only punished once there are enough rivals to jam
-you</strong> &mdash; <em>max</em> is perfectly fine heads-up and near-unwinnable at four. And the
-passive strategies fail <em>hardest</em> heads-up, where refusing to contest simply hands the rival the
-whole river. That's the shape an auction game should have: no single dial that's always right, and
-every count punishing a different sin. The one genuine surprise is friendly beating a greedy field at
-4P &mdash; the grabbers collide with each other and burn fish it never spends. All of it was ported
-into the web prototype as a per-seat AI strategy picker, so the opponents you practice against can now
-be told what kind of player to be.</p>
+<p>Two findings stand out. <strong>Over-committing is only punished once there are enough rivals to
+jam you</strong>: <em>max</em> is fine heads-up and nearly unwinnable at four. And the passive
+strategies fail <em>hardest</em> heads-up, where refusing to contest hands the rival the whole river.
+That's what I want from an auction game: no single strategy is always right, and each player count
+punishes a different mistake. The one surprise is friendly beating a greedy field at 4P, because the
+greedy players collide with each other and burn fish the friendly seat never spends. All of it went
+into the web prototype as a per-seat AI strategy picker, so you can choose what kind of player each
+opponent is.</p>
 
 <h2>Week of August 11 <span class="wk">— Finalist</span></h2>
 
@@ -642,173 +639,159 @@ be told what kind of player to be.</p>
   <strong>Finalist</strong> in The Game Crafter's <strong>&ldquo;Everything Has a Price&rdquo;</strong>
   contest, on the strength of <strong>130 community votes</strong>. The contest runs community voting
   to seat twenty semi-finalists, after which the judge picks a handful of finalists and, from those, a
-  single winner &mdash; scored on player-driven value, decision quality, player interaction, creativity,
-  rules clarity and fun. The winner has not been announced.
+  single winner, scored on player-driven value, decision quality, player interaction, creativity,
+  rules clarity and fun. The winner would be announced in December.
 </div>
 
-<p>It is worth naming what this does and doesn't say. The votes are a <em>presentation</em> result:
-they measure how the shop page, the cover, the promo video and the pitch read to people who have mostly
-not played the game. The finalist call is the first time the design itself is being weighed by someone
-whose job is to weigh designs &mdash; the same axis the sanity test scored 77/100 back in July, when
-<em>Shop Presentation</em> was the weak column at 11/20. Between then and the deadline that column got
-almost all of the attention, and the vote count is the honest read on whether that work landed.</p>
+<p>It's worth being clear about what this does and doesn't say. The votes are a <em>presentation</em>
+result: they measure how the shop page, the cover, the promo video and the pitch read to people who
+have mostly not played the game. The finalist call is the first time the design itself is being
+weighed by someone whose job is to weigh designs. Presentation was the weak spot in the sanity test
+back in July, when <em>Shop Presentation</em> scored 11/20. Between then and the deadline that column
+got almost all of my attention, and the vote count is the best measure of whether that work paid
+off.</p>
 
-<p>The design ledger going into judging is short and mostly known: the endgame is a single fish line at
-90🐟, the initiator can no longer be wiped out by a jam, and the simulator now disagrees with itself in
-two calibrated ways. The open questions haven't moved &mdash; whether the vine commitment needs a
+<p>The design going into judging is mostly settled: the endgame is a single fish line at 90🐟, the
+initiator can no longer be wiped out by a jam, and the simulator has two calibrated opponent models that
+disagree in useful ways. The open questions haven't changed: whether the vine commitment needs a
 mid-tier structure with real printed VP, and whether Old&nbsp;Growth's doubler should reach the
-Shoreline. Neither can be touched while the entry is frozen, which is its own small mercy: for the
-first time since April the game is finished, and the only thing left to do is find out what someone
-else thinks of it.</p>
+Shoreline. Neither can be touched while the entry is frozen. For the first time since April the game
+is finished, and the only thing left is to find out what someone else thinks of it.</p>
 
 <h2>Week of September 15 <span class="wk">— compensated interaction</span></h2>
 
-<p>The 2026-09-07 web playtest produced the game's best advertisement and its one sour note in the same
-move: the Otter AI's <strong>Portage</strong> steal &mdash; swapping away the vine worker that gated a
-two-turn build plan &mdash; was the single most impactful play of the session, and also the only moment
-that felt bad to be on the wrong end of. Strategically great, emotionally rough, zero counterplay: the
-victim lost a claimed material, gained an unwanted one, and received nothing. The contrast with
-<strong>Tribute Stone</strong>, whose forced recall at least slides its victim back 3&#128031;, was the
-tell.</p>
+<p>The 2026-09-07 web playtest produced both the best play of the session and the one bad moment, in
+the same move: the Otter AI's <strong>Portage</strong> steal. Swapping away the vine worker that gated
+a two-turn build plan was the most impactful play of the game, and also the only time it felt bad to be
+on the receiving end. There was no counterplay: the victim lost a claimed material, gained an unwanted
+one, and received nothing. By contrast, <strong>Tribute Stone</strong>'s forced recall at least slides
+its victim back 3&#128031;.</p>
 
-<p>Rather than nerf the attack, this week the whole interaction suite adopted Tribute Stone's
-compensation shape. <strong>Portage</strong> now targets <em>another player's</em> worker explicitly
-(the self-swap was always a no-op) and pays its victim a flat <strong>2&#128031;</strong> slide-back
-&mdash; a forced <em>exchange</em> hurts less than a removal-plus-blank, so it pays less than 3.
-<strong>Tribute Stone</strong> and the mink's <strong>Snare Set</strong> graduate from flat 3&#128031;
-to <strong>the recalled card's current per-item cost</strong> (2&#128031; at River&nbsp;1 up to
-5&#128031; at River&nbsp;4), scaling the refund with what the victim actually lost &mdash; and since
-attackers overwhelmingly recall from deep, valuable spots, the switch mostly raises compensation
-exactly when the steal hurts most.</p>
+<p>Rather than nerf the attack, this week I gave every interaction card Tribute Stone's compensation
+model. <strong>Portage</strong> now targets <em>another player's</em> worker explicitly (the self-swap
+was always a no-op) and pays its victim a flat <strong>2&#128031;</strong> slide-back. A forced
+<em>exchange</em> hurts less than a removal, so it pays less than 3. <strong>Tribute Stone</strong>
+and the mink's <strong>Snare Set</strong> go from a flat 3&#128031; to <strong>the recalled card's
+current per-item cost</strong> (2&#128031; at River&nbsp;1 up to 5&#128031; at River&nbsp;4), so the
+refund scales with what the victim actually lost. Since attackers mostly recall from deep, valuable
+spots, the change mostly raises compensation when the steal hurts most.</p>
 
-<p>The simulator signed off on all of it: at 15,000 games per condition (3P and 4P), the attacker's
-win-rate moves less than a point under any variant, victims recover one to two points, and the AI makes
-<em>exactly</em> the same attacks it made before &mdash; the play survives, the sting doesn't. A
-forced-pick starter sweep confirmed Snare Set stays at fair share among the mink starters. Two ideas
-were weighed and dropped along the way: refunding the victim the <em>full</em> fee the attacker paid
-(too much &mdash; the attacker falls two fees behind the victim head-to-head for one exchange), and a
-cost-<em>difference</em> formula (principled on paper, fiddly in cardboard, and frequently zero).
-Portage keeps its printed 6&#9733;; a 7&#9733; bump was simmed, found safe, and shelved &mdash; the
-card builds at exactly the deck's median rate and fires second-most-often of the action cohort, so its
-mild net-VP deficit isn't worth reopening the print files beyond the text change.</p>
+<p>The simulator agreed: at 15,000 games per condition (3P and 4P), the attacker's win rate moves less
+than a point under any variant, victims recover one to two points, and the AI makes <em>exactly</em>
+the same attacks it made before. The attack is still worth making; it just costs the victim less. A
+forced-pick starter sweep confirmed Snare Set stays at fair share among the mink starters. I considered
+and dropped two other ideas: refunding the victim the <em>full</em> fee the attacker paid (too much,
+since the attacker falls two fees behind the victim head-to-head for one exchange), and a
+cost-<em>difference</em> formula (sound on paper, fiddly in cardboard, and often zero). Portage keeps
+its printed 6&#9733;. A 7&#9733; bump was simmed, found safe, and shelved: the card builds at exactly
+the deck's median rate and fires second-most-often of the action cards, so its mild net-VP deficit
+isn't worth reopening the print files beyond the text change.</p>
 
-<p>The same week closed a second feels-bad, this one self-inflicted rather than opponent-inflicted:
-<strong>Old Growth's</strong> &times;2 died the moment the card left River&nbsp;3/4 &mdash; including
-when it retired to the Shoreline because its <em>own last icon</em> got covered. Winning an icon on
-Old Growth could leave your Logs total unchanged, a trap first seen live on a BGA Alpha table. The sim
-said it wasn't rare: the trap fired in <strong>~30% of 4-player games</strong> and left the card's
-investors two win-rate points under fair share &mdash; the card was quietly punishing exactly the
-players it exists to reward. The fix is three words on the card: the &times;2 now also applies
-<strong>on the Shoreline</strong>. At 15k games the trapped population returns to fair share (+1.0)
-and nobody else moves; the feared &ldquo;now it's too strong&rdquo; overshoot never materialized, so
-the 8-icon cost stays put. The bonus remains scoped to workers you <em>retrieve</em> during play, so
-end-game scoring is untouched &mdash; leftover workers count singly, same as always. One thing to
-watch in Alpha stats: cheap River&nbsp;1/2 workers now inherit the &times;2 at retirement, a line the
-sim's AI doesn't deliberately play but humans will.</p>
+<p>The same week fixed a second feels-bad, this one self-inflicted: <strong>Old Growth's</strong>
+&times;2 stopped applying the moment the card left River&nbsp;3/4, including when it retired to the
+Shoreline because its <em>own last icon</em> got covered. Winning an icon on Old Growth could leave your
+Logs total unchanged, a trap first seen on a BGA Alpha table. The sim showed it wasn't rare: the trap
+fired in <strong>~30% of 4-player games</strong> and left the card's investors two win-rate points
+under fair share, so the card was punishing the players it was meant to reward. The fix is three words
+on the card: the &times;2 now also applies <strong>on the Shoreline</strong>. At 15k games the trapped
+players return to fair share (+1.0) and nobody else moves. It didn't make the card too strong, so the
+8-icon cost stays. The bonus still applies only to workers you <em>retrieve</em> during play, so
+end-game scoring is untouched; leftover workers count singly, same as always. One thing to watch in
+Alpha stats: cheap River&nbsp;1/2 workers now inherit the &times;2 at retirement, a line the sim's AI
+doesn't deliberately play but humans will.</p>
 
-<p>Two new cards made the prototype deck this week, and the first of them spent three days being a
-different card every time the simulator looked at it. <strong>Flotsam Raft</strong> (6 icons,
-3&ndash;4 players) started as an old idea &mdash; pay to move your workers off one card and onto
-another &mdash; and became something stranger once the icons stopped carrying a material at all.
-What its auction sells is a <em>deposit</em>. Staged workers can't be spent and score nothing; what
-they can do is <em>ferry</em>, later, onto any open river icon, paying a two-step: slide back the
-raft's <em>current</em> per-item cost, then advance the destination's. That word <em>current</em>
-is the whole card. The raft drifts downstream after each auction on it, so a slip bought cheaply at
-River&nbsp;1 appreciates while you wait, and a ferry out of River&nbsp;3&ndash;4 can hand back more
-fish than the destination costs. Other players' auctions mature your deposit for free. The deposit
-also has a maturity date: the raft never reaches the shoreline, so when it would leave there is one
-last call in fish-track order, and anything still aboard comes home worth nothing.</p>
+<p>Two new cards joined the prototype deck this week, and the first changed a lot over three days of
+simulation. <strong>Flotsam Raft</strong> (6 icons, 3&ndash;4 players) started as an old idea (pay to
+move your workers off one card and onto another) and became something different once its icons stopped
+carrying a material at all. What its auction sells is a <em>deposit</em>. Staged workers can't be spent
+and score nothing; what they can do is <em>ferry</em>, later, onto any open river icon, paying in two
+steps: slide back the raft's <em>current</em> per-item cost, then advance the destination's. The word
+<em>current</em> is what makes the card work. The raft drifts downstream after each auction on it, so a
+slip bought cheaply at River&nbsp;1 gains value while you wait, and a ferry out of River&nbsp;3&ndash;4
+can hand back more fish than the destination costs. Other players' auctions raise the value of your
+deposit for free. The deposit also had a deadline: the raft never reaches the shoreline, so when it
+would leave there is one last call in fish-track order, and anything still aboard comes home worth
+nothing.</p>
 
-<p><em>Update, 23 September.</em> The maturity date didn't survive its first 3-player playtest. The
-Mink opened the game by pulling the raft, all three of us bid two, and six workers filled six icons.
-A fully claimed card goes straight to the shoreline, so the raft hit its last call on turn 1 with
-the river still empty. Nobody had anywhere to ferry, and six fish of opening tempo bought nothing.
-Nothing about the rule was ambiguous. The problem was that the most natural bid in a 3-player game
-destroyed the card. So the raft now <strong>stays on the river until its last worker leaves</strong>.
-It still slides after every auction on it, even a full one, and moors at River&nbsp;4 instead of
-graduating. Without a deadline the deposit keeps its value, but a full raft can't be auctioned, so
-it stops drifting. Filling it early now freezes your slips at a cheap slot rather than destroying
-them. Over 3,000 simulated games each, ferries rose from 4.0 to 4.7 per game at 3P and from 4.2 to
-4.4 at 4P. Slips stranded at game end stayed rare (0.1&ndash;0.2 a game), and raft users still win
-at fair share.</p>
+<p><em>Update, 23 September.</em> The deadline didn't survive its first 3-player playtest. The Mink
+opened the game by pulling the raft, all three of us bid two, and six workers filled six icons. A fully
+claimed card goes straight to the shoreline, so the raft hit its last call on turn 1 with the river
+still empty. Nobody had anywhere to ferry, and six fish of opening tempo bought nothing. The rule wasn't
+ambiguous; the problem was that the most natural bid in a 3-player game destroyed the card. So the raft
+now <strong>stays on the river until its last worker leaves</strong>. It still slides after every
+auction on it, even a full one, and moors at River&nbsp;4 instead of graduating. Without a deadline the
+deposit keeps its value, but a full raft can't be auctioned, so it stops drifting. Filling it early now
+freezes your slips at a cheap slot rather than destroying them. Over 3,000 simulated games each,
+ferries rose from 4.0 to 4.7 per game at 3P and from 4.2 to 4.4 at 4P. Slips stranded at game end
+stayed rare (0.1&ndash;0.2 a game), and raft users still win at fair share.</p>
 
-<p>The fee formula decided whether the card existed at all, which is not a sentence one expects to
-write. Charging the destination's full price on top of the staging auction produced a card the AI
-ferried <strong>0.22 times per game</strong> &mdash; strictly dominated, dead on the table. A flat
-1&#128031; was alive. The difference between the two costs landed in between, with a texture worth
-having: deep staging makes cheap ferries, so the card pays patience. Don pushed it one step further
-&mdash; don't floor that difference at zero, let it pay out as a credit &mdash; and the card found
-its shape. Two-step wording keeps the fish track doing the arithmetic, so no card face has to say
-"subtract" or print a negative number.</p>
+<p>The fee formula decided whether the card was playable at all. Charging the destination's full price
+on top of the staging auction produced a card the AI ferried <strong>0.22 times per game</strong>:
+strictly dominated, and effectively dead. A flat 1&#128031; worked. The difference between the two
+costs fell in between, with a useful property: deep staging makes ferries cheap, so the card rewards
+patience. I pushed it one step further, letting that difference go below zero and pay out as a credit
+instead of stopping at zero, and that settled the design. The two-step wording keeps the fish track
+doing the arithmetic, so no card face has to say "subtract" or print a negative number.</p>
 
-<p>The instructive part was getting the verdict wrong first. The original pitch was that a card
-every material wants would <em>relieve</em> contention, and the sim flatly refuted it: jam share
-rose at every player count and under every fee mode. That finding stood for a day. Then the
-2026-09-20 web playtest showed the AI playing the raft badly &mdash; bidding on it with the sum of
-every material need, recalling staged slips as if they were ordinary workers, Sap-Dripping free
-workers onto flotsam, and then barely ferrying. With the bidder taught to treat a slip as worth one
-material's deficit and capped accordingly, the picture inverted: ferries went from roughly one a
-game to <strong>four</strong>, three-quarters of staged slips now convert, and <strong>the jam bump
-disappeared</strong> &mdash; 11.4% against an 11.3% control at three players. The bump had been the
-AI's bad play all along, not the card. Worth remembering the next time a sweep indicts a card: the
-measurement includes the opponent model.</p>
+<p>I got the verdict wrong at first. The original pitch was that a card every material wants would
+<em>relieve</em> contention, and the sim contradicted it: jam share rose at every player count and
+under every fee mode. That finding stood for a day. Then the 2026-09-20 web playtest showed the AI
+playing the raft badly: bidding on it with the sum of every material need, recalling staged slips as if
+they were ordinary workers, Sap-Dripping free workers onto flotsam, and then barely ferrying. Once the
+bidder treated a slip as worth one material's deficit and capped its bids accordingly, the result
+reversed: ferries went from roughly one a game to <strong>four</strong>, three-quarters of staged slips
+now convert, and <strong>the jam increase disappeared</strong> (11.4% against an 11.3% control at three
+players). The increase had come from the AI's bad play, not the card. When a sweep makes a card look
+bad, check how well the AI is playing it.</p>
 
-<p>Two watch items go to the table with it, both of the family this month was spent removing.
-Ferrying can cover a card's last icon and retire it, which is a zero-counterplay snipe of exactly
-the Portage shape; and a deposit never ferried is pure tempo donated to the fish gods, a
-use-it-or-lose-it trap in the Old Growth mould. Neither was bad enough to hold the card back, but
-both are for human tables to render a verdict on rather than the simulator.</p>
+<p>Two things to watch at the table, both similar to problems fixed earlier this month. Ferrying can
+cover a card's last icon and retire it, a no-counterplay snipe like the old Portage; and a deposit that
+is never ferried is wasted tempo, a use-it-or-lose-it trap like the old Old Growth. Neither was bad
+enough to hold the card back, but both need human players to judge rather than the simulator.</p>
 
-<p>And a second new card made the cut for the prototype deck: <strong>Basking Rocks</strong>
-(Stones&nbsp;&middot;&nbsp;7, replacing plain Boulder Field), from Don's "crowd bonus" idea — the
-first worker you spend from it each turn is worth one item per player with workers aboard. It
-inverts Hidden Inlet's solo bonus into co-opetition: for the first time the game gives you a reason
-to <em>want</em> rivals on your card. The simulator's verdict was quietly remarkable — the minted
-bonus works out to &asymp;0.7 extra items per player per game at <em>every</em> player count (the
-multiplier's ceiling grows with the table, but so does how thinly workers spread, and the two cancel)
-— and its own jam cost is mild, <strong>+1.0 to 1.2 points</strong> of jam share. (That was
-originally written up as half the raft's bump; the raft's turned out to be an artefact of the AI
-misplaying it, so the comparison no longer means anything and the absolute figure is the honest
-one.) Its real payoff is a table emotion the sim can't measure:
-timing your spend for when the rocks are crowded, and the little diplomacy of inviting company.
-Two new cards in one prototype cycle is deliberate; the pare-down before the contest deck freezes
-is the point of printing early.</p>
+<p>The second new card is <strong>Basking Rocks</strong> (Stones&nbsp;&middot;&nbsp;7, replacing plain
+Boulder Field), from my "crowd bonus" idea: the first worker you spend from it each turn is worth one
+item per player with workers aboard. It reverses Hidden Inlet's solo bonus, and for the first time the
+game gives you a reason to <em>want</em> rivals on your card. The simulator found the bonus works out
+to &asymp;0.7 extra items per player per game at <em>every</em> player count (the multiplier's ceiling
+grows with the table, but so does how thinly workers spread, and the two cancel), and its own jam cost
+is mild, <strong>+1.0 to 1.2 points</strong> of jam share. (I originally compared that with the raft's
+jam increase, but since the raft's turned out to come from the AI misplaying it, only the absolute
+figure means anything.) The real payoff is something the sim can't measure: timing your spend for when
+the rocks are crowded, and inviting rivals onto the card. Adding two new cards in one prototype cycle
+was deliberate; printing early leaves time to cut back before the deck freezes.</p>
 
-<p>The week closed by paying off the deck's oldest known debt. <strong>Vines</strong> has been the
-soft spot since the July audit: second-lowest demand, the only material with <em>no</em> species
-discount, and most of its pull locked in engine cards &mdash; Vine Ladder, Vine Trellis &mdash;
-that print 0&#9733; on their own. Commit to vines and miss the engine, and the pile sat there doing
-nothing. The tell was that the strategy guide had to spend a whole section warning players off a
-material the game supplies equally with the other five. The fix was never going to be a cleverer
-engine; it was one card that pays for vines outright. <strong>Twig Bridge</strong> &mdash; 4 vines,
-3&#128031;, a flat 5&#9733; &mdash; is a pure-vines monument in Granite Spire's shape, so a vines
+<p>The week ended by fixing the deck's oldest known weakness. <strong>Vines</strong> has been the weak
+material since the July audit: second-lowest demand, the only material with <em>no</em> species
+discount, and most of its demand tied up in engine cards (Vine Ladder, Vine Trellis) that print
+0&#9733; on their own. If you committed to vines and missed the engine, the pile did nothing. The
+strategy guide even had a whole section warning players off a material the game supplies equally with
+the other five. The fix was one card that pays for vines outright. <strong>Twig Bridge</strong> (4
+vines, 3&#128031;, a flat 5&#9733;) is a pure-vines monument in Granite Spire's shape, so a vines
 commitment finally has a floor under it.</p>
 
-<p>The interesting part was the name. It came off a reserve list kept for plain monument cards, but
-a <em>bridge</em> that just sits there scoring is the only inert name on a board where every other
-span-word does something: Spillway washes, Tow Line hauls, Confluence pools. So the card got an
-effect &mdash; and finding one meant finding the last unoccupied span. Two-card pooling is
-Confluence's, and Double Vision's after it; moving a worker between cards is Portage's; moving a
-card between spaces belongs to Tow Line, Spillway and Floodgate. What nothing crossed was the
-<em>Headwaters trigger gradient</em>: 2, 3 or 4&#128031; to pull a card depending on how far
-upstream it sits. Twig Bridge flattens that to the nearest-slot rate, which is about as literal as
-a bridge gets.</p>
+<p>The name raised a problem. It came off a reserve list kept for plain monument cards, but a
+<em>bridge</em> that just sits there scoring would be the only inert name among the game's river-works
+cards: Spillway washes, Tow Line hauls, Confluence pools. So the card needed an effect, and that meant
+finding a mechanic no other card used. Two-card pooling belongs to Confluence and Double Vision; moving
+a worker between cards is Portage's; moving a card between spaces belongs to Tow Line, Spillway and
+Floodgate. What no card touched was the <em>Headwaters trigger gradient</em>: 2, 3 or 4&#128031; to
+pull a card depending on how far upstream it sits. Twig Bridge flattens that to the nearest-slot rate,
+which fits the name.</p>
 
-<p>And then the simulator declined to be impressed. At 10,000 games per condition the card lands
-comfortably in band &mdash; net VP of +0.14 / +0.67 / +0.62 at two, three and four players, built
-by 8&ndash;11% of players &mdash; but the <em>effect's</em> contribution is not statistically
-distinguishable from zero. The diagnostic explains why, and it isn't the discount's size:
-Headwaters auctions are common, about fifteen a game, yet a Twig Bridge owner runs only
-<strong>0.85 of them after building the card</strong>. It arrives late, and a &ldquo;rest of the
-game&rdquo; discount needs a game left to apply to &mdash; the same structural weakness the whole
-&ldquo;as an action&rdquo; cohort has shown since May. So the honest description is that Twig
-Bridge earns its slot on printed VP and the bridge is flavour. That is written into the card's
-entry rather than papered over, and the strategy guide's vines section now says the same thing to
-players: buy it for the 5&#9733;. Widening the window &mdash; landing it a fish earlier, or taking
-the trigger to river parity &mdash; is the dial if that ever stops being good enough, and it would
-need its own sweep. An earlier costing that added a log to the four vines came in at &minus;1.00 /
-&minus;0.40 / &minus;0.69; dropping the log centred the card <em>and</em> made it pure vines, which
-serves the point better. The structure deck freezes at 50.</p>
+<p>The simulator wasn't impressed. At 10,000 games per condition the card lands comfortably in band
+(net VP of +0.14 / +0.67 / +0.62 at two, three and four players, built by 8&ndash;11% of players), but
+the <em>effect's</em> contribution is not statistically distinguishable from zero. The reason isn't the
+size of the discount. Headwaters auctions are common, about fifteen a game, yet a Twig Bridge owner
+runs only <strong>0.85 of them after building the card</strong>. It arrives late, and a &ldquo;rest of
+the game&rdquo; discount needs game left to apply to. The &ldquo;as an action&rdquo; cards as a group
+have had the same weakness since May. So Twig Bridge earns its slot on printed VP and the effect is
+mostly flavour. The card's entry says so, and the strategy guide's vines section tells players the same
+thing: buy it for the 5&#9733;. If that ever stops being good enough, the option is to widen the window,
+by landing it a fish earlier or taking the trigger to river parity, and that would need its own sweep.
+An earlier costing that added a log to the four vines came in at &minus;1.00 / &minus;0.40 /
+&minus;0.69; dropping the log centred the card <em>and</em> made it pure vines, which suits its purpose
+better. The structure deck freezes at 50.</p>
 
 <h2>Week of October 12 <span class="wk">— Hippodice main round</span></h2>
 
@@ -822,60 +805,82 @@ serves the point better. The structure deck freezes at 50.</p>
 for the prototype itself plus a printed rulebook, and the main round runs from November to
 mid-February, with the final in front of publishers in March 2027 and written feedback promised to
 every main-round game afterward. It also brings the second freeze of the year. No rule changes are
-allowed after 25 October, so the September work &mdash; the compensation trio, Old Growth on the
-Shoreline, Flotsam Raft, Basking Rocks and Twig Bridge &mdash; is the game the jury will play. The
-prototype is packed and goes in the mail this week.</p>
+allowed after 25 October, so the September work (the compensation changes, Old Growth on the
+Shoreline, Flotsam Raft, Basking Rocks and Twig Bridge) is the game the jury will play. The prototype
+is packed and goes in the mail this week.</p>
 
 <div class="mini">
   <div class="pair"><img src="otter-mini.png" alt="Otter mini in a black top hat"><img src="otter-mini-suit.png" alt="Otter mini in a top hat and three-piece suit"></div>
   <div class="fc">The two otter minis, 2.5&Prime; tall.</div>
 </div>
 
-<p>And a side project: an otter <strong>mini</strong> in a banker's <strong>top hat</strong>, the most
-literal River Banker there could be. It's remixed from quarkzuckerberg's <em>Cute little Otter</em>
-on MakerWorld (CC&nbsp;BY-NC-SA) and prints as one 2.5&Prime; piece. There are two versions: the
-plain otter in brown and black, and one dressed in a <strong>three-piece suit</strong> after the
-otters on the dock in the cover art, with a black jacket, red waistcoat, white shirt and black
-tie. Don printed both and chose the suited one, red waistcoat and all, and it went into the box
-with the Hippodice prototype.</p>
+<p>And a side project: an otter <strong>mini</strong> in a banker's <strong>top hat</strong>. It's
+remixed from quarkzuckerberg's <em>Cute little Otter</em> on MakerWorld (CC&nbsp;BY-NC-SA) and prints
+as one 2.5&Prime; piece. There are two versions: the plain otter in brown and black, and one dressed in
+a <strong>three-piece suit</strong> after the otters on the dock in the cover art, with a black jacket,
+red waistcoat, white shirt and black tie. I printed both and chose the suited one, and it went into the
+box with the Hippodice prototype.</p>
 <div style="clear:both"></div>
 
 <h2>Week of October 26 <span class="wk">— a third table: BoardWeaver</span></h2>
 
 <div class="callout">
-  <strong>Milestone — BoardWeaver.</strong> Over [2026-10-31] and [2026-11-01] River Bankers was
-  ported to <strong>BoardWeaver</strong>, a web platform for building and playing board games online.
-  It is now on the site's beta channel at 2&ndash;4 players, with the species starter draft, every
-  card effect, the BGA sprite art, and two bots to play against. Together with the web prototype
-  and the BGA Alpha, that makes three places to play the game.
+  <strong>Milestone — BoardWeaver.</strong> Over [2026-10-31] and [2026-11-01] I used Claude Code to
+  port River Bankers to <strong>BoardWeaver</strong>, a web platform for building and playing board
+  games online. It is now on the site's beta channel at 2&ndash;4 players, with the species starter
+  draft, every card effect, the BGA sprite art, and two bots to play against. Together with the web
+  prototype and the BGA Alpha, that makes three places to play the game.
 </div>
 
-<p>The port went in two stages, and the order mattered. The first versions were the
-rulebook's <em>plain river</em>, with no species starters and only printed VP: just the auction,
-the flow from Headwaters to the shoreline, and the 90&#128031; finish line. The simulator's AI came
-across as the <strong>Riverhand</strong> bot, joined by an easy greedy builder called
-<strong>Paddler</strong>. Self-play with the plain rules turned up something worth writing down. Before
-Paddler was made deliberately sloppier, the faithful port of the sim's bidder only <em>tied</em> a
-plain greedy bidder. All the AI's tuning was done on the full game, and with the card effects
-stripped out its judgement bought nothing. That's a caution for later: the sim's opponent model
-can't be used to judge the plain-river variant without retuning it first. It's the same lesson
-Flotsam Raft taught in September: the measurement includes the opponent model.</p>
+<p>The port went in two stages, and the order mattered. The first versions were the rulebook's
+<em>plain river</em>, with no species starters and only printed VP: just the auction, the flow from
+Headwaters to the shoreline, and the 90&#128031; finish line. The simulator's AI came across as the
+<strong>Riverhand</strong> bot, joined by an easy greedy builder called <strong>Paddler</strong>.
+Self-play with the plain rules turned up something worth noting. Before Paddler was made deliberately
+sloppier, the faithful port of the sim's bidder only <em>tied</em> a plain greedy bidder. All the AI's
+tuning was done on the full game, and with the card effects stripped out its judgement bought nothing.
+So the sim's AI can't be used to judge the plain-river variant without retuning it first. Flotsam Raft
+showed the same thing in September: the results depend on how well the AI plays.</p>
 
 <p>The full game was then ported from the <em>BGA</em> code rather than the simulator, so writing it
-meant reading the BGA code line by line, and that caught a bug at once.
-<strong>Mill Wheel</strong> says that, as an action, you can use a neighbour's &ldquo;as an
-action&rdquo; ability. BGA had never offered that half: everything behind it was wired up, but it
-never appeared in the list of abilities. So every Alpha game so far has had a Mill Wheel that only
-works when built. Both versions now offer it.</p>
+meant reading the BGA code line by line, and that caught a bug right away. <strong>Mill Wheel</strong>
+says that, as an action, you can use a neighbour's &ldquo;as an action&rdquo; ability. BGA had never
+offered that half: everything behind it was wired up, but it never appeared in the list of abilities.
+So every Alpha game so far has had a Mill Wheel that only works when built. Both versions now offer
+it.</p>
 
-<p>The new table came with a place to talk about it: a <strong>#river-bankers</strong> channel on
-the BoardWeaver Discord, the game's first community space, for players who find it there.</p>
+<p>The new table came with a place to talk about it: a <strong>#river-bankers</strong> channel on the
+BoardWeaver Discord, the game's first community space, for players who find it there.</p>
 
 <h2>Week of November 2 <span class="wk">— the prototype arrives</span></h2>
 
 <p>The prototype mailed on 19 October was delivered to Hippodice in Bochum on
-<strong>[2026-11-02]</strong>, in time for the main round to begin. From here on, the
-game the jury plays is the one in that box.</p>
+<strong>[2026-11-02]</strong>, in time for the main round to begin. From here on, the game the jury
+plays is the one in that box.</p>
+
+<div class="phase">Phase VI &middot; Winner (December)</div>
+
+<h2>Week of November 30 <span class="wk">— winner</span></h2>
+
+<div class="callout">
+  <strong>Milestone — contest winner.</strong> On [2026-12-01] River Bankers was declared the
+  <strong>winner</strong> of The Game Crafter's <strong>&ldquo;Everything Has a Price&rdquo;</strong>
+  contest, the contest the game was first built for back in April.
+</div>
+
+<p>The judge's group played it at three players, with final scores of 25, 25 and 17, and then played
+it a second time. It scored <strong>50 out of 60</strong>: 9 each for player-driven value and rules
+clarity, and 8 each for decision quality, player interaction, creativity and fun. After the second
+play most of the group liked it a little more than Midautumn Bakery, and the judge's summary was that
+with some graphic-design tweaks it is about ready for retail.</p>
+
+<p>The feedback was almost all about the components, not the rules. The fish-track pawns are too big
+for the board: they overlap neighbouring spaces, and the group often couldn't tell which number a pawn
+was on, which matters on the track that runs the whole game. Several material icons didn't read,
+the logs in particular, and others were taken for meatballs, spoons and Mickey Mouse heads. It was
+hard to see what you owned, because your workers are spread across the river and a full card hides
+its icons. And Trading Post needed a ruling on whether you can put workers on the Shoreline. Those
+fixes come next, before the game goes out to publishers.</p>
 
 <div class="footer">
   River Bankers — a design journal · a week-by-week look back at the game's development ·
