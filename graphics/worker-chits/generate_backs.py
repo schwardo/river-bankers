@@ -11,7 +11,7 @@ with a big "+60" imposed over it.
 Output (per species: beaver, mink, muskrat, otter):
   <species>-back.svg   the front SVG + the +60 overlay
   <species>-back.png   300x300 @300dpi (matches the fronts), rendered via Inkscape
-  tgc-pawns/<species>-front.png, tgc-pawns/<species>-back.png
+  tgc-pawns/<Species>[face].png, tgc-pawns/<Species>[back].png
                        225x225 TGC *Small Square Chit* uploads (0.5" trim +
                        0.125" bleed). The pawn moved off the 0.75" Medium Circle
                        Chit on 2026-12-03: the TGC contest judge found 0.75"
@@ -91,14 +91,14 @@ def main():
         # TGC Small Square Chit uploads for the fish-track pawn (front + back).
         tgc = HERE / "tgc-pawns"
         tgc.mkdir(exist_ok=True)
-        for src, side in ((front, "front"), (back_path, "back")):
-            out = tgc / f"{sp}-{side}.png"
+        for src, side in ((front, "face"), (back_path, "back")):
+            out = tgc / f"{sp.capitalize()}[{side}].png"
             subprocess.run(
                 [ink, str(src), "--export-type=png", f"--export-filename={out}",
                  "--export-width=225", "--export-height=225", "--export-dpi=300"],
                 check=True, capture_output=True,
             )
-        print(f"wrote tgc-pawns/{sp}-front.png + {sp}-back.png")
+        print(f"wrote tgc-pawns/{sp.capitalize()}[face].png + [back].png")
 
 
 if __name__ == "__main__":
