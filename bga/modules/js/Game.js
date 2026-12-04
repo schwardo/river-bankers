@@ -1967,7 +1967,7 @@ export class Game {
                 if (!pawn) {
                     pawn = document.createElement('span');
                     pawn.id = `rb-ft-pawn-${p.id}`;
-                    pawn.className = 'rb-ft-pawn';
+                    pawn.className = `rb-ft-pawn rb-ft-pawn-${sp}`;
                     pawn.innerHTML = `<span class="rb-art rb-art-wchit rb-p-wchit-${sp}"></span>`;
                     pawn.style.left = x + '%'; // set before insert: first paint doesn't animate
                     inner.appendChild(pawn);

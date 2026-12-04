@@ -64,7 +64,17 @@
 .rb-ft-pawn { position: absolute; transform: translateX(-50%); width: 32px; height: 32px; overflow: hidden;
               transition: left 0.5s ease, bottom 0.25s ease; }
 @media (prefers-reduced-motion: reduce) { .rb-ft-pawn { transition: none; } }
-.rb-ft-pawn .rb-art-wchit { transform: scale(0.86); transform-origin: top left; } /* 37 * 0.86 ≈ 32 */
+/* The printed pawn is a TGC Small Square Chit: the square trim is the centred
+   48/72 of the chit canvas. The sprite is circle-clipped at 54/72, so scale the
+   37px cell to 48px (trim square = 32px, offset 8px) and let overflow:hidden
+   crop the circle's edge; the species colour behind fills the four corners —
+   the art's edge is pure species colour, so the join doesn't show. */
+.rb-ft-pawn { border-radius: 3px; box-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+.rb-ft-pawn .rb-art-wchit { transform: translate(-8px, -8px) scale(1.2973); transform-origin: top left; } /* 37 * 1.2973 = 48 */
+.rb-ft-pawn-beaver  { background-color: #8b4513; }
+.rb-ft-pawn-mink    { background-color: #4b2a5b; }
+.rb-ft-pawn-muskrat { background-color: #4a7a3a; }
+.rb-ft-pawn-otter   { background-color: #b8362a; }
 .rb-ft-retired { opacity: 0.5; filter: grayscale(0.4); }
 
 /* ===== Minimal client (Phase 6) ===== */

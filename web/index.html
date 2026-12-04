@@ -202,7 +202,7 @@
   .fish-cell .pawn-stack > .pawn + .pawn { margin-bottom: -15px; }
   .pawn {
     width: 24px; height: 24px;
-    border-radius: 50%;
+    border-radius: 4px; /* square: printed on a TGC Small Square Chit */
     border: 2px solid #000;
     display: flex; align-items: center; justify-content: center;
     font-size: 13px;
@@ -540,8 +540,9 @@
   /* Worker chit background: soft white-wash radial gradient laid over the
      species color (set inline as background-color). Applied only to
      workers sitting ON MATERIAL CARDS, matching the printed chit. Fish-
-     track pawns, supply meeples, player-pawn-minis and the setup picker
-     stay as plain colored discs.
+     track pawns and player-pawn-minis are plain colored squares (the
+     printed pawn is a 0.5" square chit); supply meeples and the setup
+     picker stay as plain colored discs.
      Selector matches the existing `.mat-card.has-art .icon-slot.icon-worker`
      specificity so it overrides the `background: transparent` set on
      `.mat-card.has-art .icon-slot` further down. */
@@ -741,7 +742,7 @@
   .player-mat-summary span { white-space: nowrap; }
   .player-pawn-mini {
     width: 22px; height: 22px;
-    border-radius: 50%;
+    border-radius: 4px;
     border: 2px solid #000;
     display: inline-flex; align-items: center; justify-content: center;
     font-size: 12px;
