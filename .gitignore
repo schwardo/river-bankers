@@ -2,3 +2,6 @@
 rulebook/rulebook-jumbo.html
 rulebook/rulebook-jumbo.pdf
 rulebook/jumbo-pages/
+
+# Python bytecode caches from the graphics scripts
+__pycache__/
