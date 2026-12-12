@@ -265,6 +265,7 @@ function tryWoodPile(state, playerIdx) {
   if (!target) return;
   p.supply -= 1;
   target.workers[playerIdx] = (target.workers[playerIdx] || 0) + 1;
+  noteBlanks(state);
   p.timePos += 1;
   p.woodPileUsed = true;
   noteEffectUse(state, 'Wood Pile');
@@ -1528,6 +1529,7 @@ function newGame(numPlayers, workersPerPlayer = null) {
       initConsolations: 0,        // heavy jams where the initiator-consolation rule awarded the triggerer 1 item
       bidHist: [0, 0, 0, 0, 0],   // distribution of sealed bid sizes (index 0..4, clamped) over all bidders
       peakBlanks: 0,              // max total blanks across all river/preriv cards at any point
+      peakBlanksOnPlace: 0,       // same, if a blank went down under every worker when placed (blanks + workers on river/preriv)
       portageSwaps: [],           // per Portage swap: {victimIdx, cost, victimPos} (victimPos = victim timePos before any compensation)
       tributeRecalls: [],         // per Tribute Stone / Snare Set recall: {victimIdx, cardCost, comp, victimPos}
       ogTrap: [],                 // per player caught by Old Growth retiring from R3/R4 with their workers aboard: {playerIdx, workers, slot}
@@ -1560,10 +1562,15 @@ function noteRecall(state, n = 1) {
   state.metrics.workersRecalled += n;
 }
 function noteBlanks(state) {
-  let total = 0;
-  for (const c of state.riverCards) total += c.blanks;
-  for (const c of state.prerivCards) if (c) total += c.blanks;
+  let total = 0, workers = 0;
+  const tally = c => { total += c.blanks; for (const k in c.workers) workers += c.workers[k]; };
+  for (const c of state.riverCards) tally(c);
+  for (const c of state.prerivCards) if (c) tally(c);
   if (total > state.metrics.peakBlanks) state.metrics.peakBlanks = total;
+  // Blank-on-place variant: every worker on a river/pre-river icon sits on a
+  // blank, so the chits in use = blanks + workers there. Shoreline cards
+  // return their blanks on graduation, as today.
+  if (total + workers > state.metrics.peakBlanksOnPlace) state.metrics.peakBlanksOnPlace = total + workers;
 }
 
 // Slipstream: after any player's turn, an opponent who built Slipstream and
@@ -2033,6 +2040,7 @@ function resolveAuction(state, card, bids, triggerPlayerIdx) {
       const p = state.players[idx];
       p.supply -= bid;
       card.workers[idx] = (card.workers[idx] || 0) + bid;
+      noteBlanks(state);
       const perItem = playerCardCost(state, card, idx);
       const timeAdvance = bid * perItem;
       advancePlayer(state, idx, timeAdvance);
@@ -2097,6 +2105,7 @@ function resolveAuction(state, card, bids, triggerPlayerIdx) {
       if (got > 0) {
         p.supply -= got;
         card.workers[idx] = (card.workers[idx] || 0) + got;
+        noteBlanks(state);
       }
       let billable = bid;
       if (got < bid && hasEffect(p, 'Pontoon')) billable = Math.max(0, bid - 1);
@@ -2206,6 +2215,7 @@ function resolveCombinedAuction(state, cardA, cardB, virtual, bids, pairing, tri
       }
       if (!card) break;
       card.workers[idx] = (card.workers[idx] || 0) + 1;
+      noteBlanks(state);
       if (card === cardA) remA--; else remB--;
       placed++;
     }
@@ -2377,6 +2387,7 @@ function doStagingMove(state, playerIdx, moves) {
     if (src.workers[playerIdx] === 0) delete src.workers[playerIdx];
     if (typeof src.slot === 'number') { src.blanks += 1; noteBlanks(state); }
     dest.workers[playerIdx] = (dest.workers[playerIdx] || 0) + 1;
+    noteBlanks(state);
     if (STAGING_MODE === 'credit') {
       // Printed rule: slide back this card's current cost, THEN advance the
       // destination's — the track does the arithmetic (clamps at 0 mid-way).
@@ -3191,7 +3202,7 @@ function doTradingPost(state, playerIdx, action) {
   const place = Math.min(2, p.supply, uncoveredIcons(action.target));
   action.target.workers[playerIdx] = (action.target.workers[playerIdx] || 0) + place;
   p.supply -= place;
-  if (TRADE_POST_DROPS_BLANKS) noteBlanks(state);
+  noteBlanks(state);
   noteEffectUse(state, 'Trading Post');
   return true;
 }
@@ -4011,6 +4022,7 @@ function aiBurrowNetworkMove(state, playerIdx) {
     noteBlanks(state);
   }
   best.dst.workers[playerIdx] = (best.dst.workers[playerIdx] || 0) + 1;
+  noteBlanks(state);
 }
 
 // "When built" effects a neighbour's structure might have, that Mill Wheel can
@@ -6869,45 +6881,58 @@ function sweepRiverSlots() {
 
 // Distribution of peak simultaneous blank tokens per game across player counts.
 // Used to decide how many blank chits to physically include in the box.
-function sweepBlanks() {
+function sweepBlanks(nArg) {
   const numMats = 6;
   const workers = 8;
-  const N = 5000;
-  console.log(`\nPeak simultaneous blank tokens per game (${N} games per row, ${workers} workers/player, ${numMats} materials).`);
+  const N = parseInt(nArg) || 5000;
+  console.log(`\nPeak simultaneous blank tokens per game (${N} games per player count, ${workers} workers/player, ${numMats} materials).`);
   console.log(`Blanks return to the pool when a card graduates to the shoreline, so the relevant number is the max in flight at any moment.\n`);
-  console.log(
-    pad('numP', 5) +
-    padL('mean', 7) + padL('p50', 6) + padL('p90', 6) + padL('p95', 6) + padL('p99', 6) +
-    padL('max', 6) + padL('@max', 6)
-  );
-  console.log('-'.repeat(5 + 7 + 6 * 6));
+  const rules = [
+    ['peakBlanks', 'blank on leave (current rule)'],
+    ['peakBlanksOnPlace', 'blank on place (under every worker)'],
+  ];
+  const peaksBy = {};
   for (const numP of [2, 3, 4]) {
-    const peaks = [];
-    let maxCount = 0;
+    peaksBy[numP] = { peakBlanks: [], peakBlanksOnPlace: [] };
     for (let t = 0; t < N; t++) {
       const m = runGame(numP, numMats, workers);
-      peaks.push(m.peakBlanks);
-      if (m.peakBlanks > maxCount) maxCount = m.peakBlanks;
+      for (const [k] of rules) peaksBy[numP][k].push(m[k]);
     }
-    peaks.sort((a, b) => a - b);
-    const q = pctile => peaks[Math.min(peaks.length - 1, Math.floor(pctile * peaks.length))];
-    const mean = peaks.reduce((s, x) => s + x, 0) / peaks.length;
-    const atMax = peaks.filter(x => x === maxCount).length;
-    console.log(
-      pad(numP, 5) +
-      padL(mean.toFixed(1), 7) +
-      padL(q(0.50), 6) +
-      padL(q(0.90), 6) +
-      padL(q(0.95), 6) +
-      padL(q(0.99), 6) +
-      padL(maxCount, 6) +
-      padL(atMax, 6)
-    );
   }
-  console.log('\nLegend:');
+  for (const [key, label] of rules) {
+    console.log(`${label}:`);
+    console.log(
+      pad('numP', 5) +
+      padL('mean', 7) + padL('p50', 6) + padL('p90', 6) + padL('p95', 6) + padL('p99', 6) +
+      padL('max', 6) + padL('@max', 6) + padL('<=45', 7) + padL('<=60', 7)
+    );
+    console.log('-'.repeat(5 + 7 + 6 * 6 + 14));
+    for (const numP of [2, 3, 4]) {
+      const peaks = peaksBy[numP][key].sort((a, b) => a - b);
+      const maxCount = peaks[peaks.length - 1];
+      const q = pctile => peaks[Math.min(peaks.length - 1, Math.floor(pctile * peaks.length))];
+      const mean = peaks.reduce((s, x) => s + x, 0) / peaks.length;
+      const atMax = peaks.filter(x => x === maxCount).length;
+      console.log(
+        pad(numP, 5) +
+        padL(mean.toFixed(1), 7) +
+        padL(q(0.50), 6) +
+        padL(q(0.90), 6) +
+        padL(q(0.95), 6) +
+        padL(q(0.99), 6) +
+        padL(maxCount, 6) +
+        padL(atMax, 6) +
+        padL((100 * peaks.filter(x => x <= 45).length / peaks.length).toFixed(1) + '%', 7) +
+        padL((100 * peaks.filter(x => x <= 60).length / peaks.length).toFixed(1) + '%', 7)
+      );
+    }
+    console.log('');
+  }
+  console.log('Legend:');
   console.log('  mean/p50/p90/p95/p99 = peak-blanks distribution across the N simulated games');
   console.log('  max  = highest peak observed in any single game');
-  console.log('  @max = how many of the N games hit that max (0 = singular outlier)\n');
+  console.log('  @max = how many of the N games hit that max (0 = singular outlier)');
+  console.log('  <=45 / <=60 = % of games whose peak fits in 45 (current TGC order) / 60 chits\n');
 }
 
 function sweepFlushDeck(numGamesArg) {
@@ -9238,7 +9263,7 @@ if (require.main === module) {
   else if (mode === 'fairness') sweepFairness(process.argv[3], process.argv[4], process.argv[5]);
   else if (mode === 'species-starters') sweepSpeciesStarters(process.argv[3], process.argv[4], process.argv[5]);
   else if (mode === 'river-slots') sweepRiverSlots();
-  else if (mode === 'blanks') sweepBlanks();
+  else if (mode === 'blanks') sweepBlanks(process.argv[3]);
   else if (mode === 'flush-deck') sweepFlushDeck(process.argv[3]);
   else if (mode === 'pair-vp') sweepPairVP(process.argv[3]);
   else if (mode === 'vp-rework') sweepVpRework(process.argv[3], process.argv[4], process.argv[5]);
