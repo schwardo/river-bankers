@@ -46,6 +46,13 @@
     background:var(--paper); border-left:3pt solid var(--forest); border-radius:3pt;
     padding:5pt 8pt; margin:5pt 0 7pt; font-size:9pt;
   }
+  .ba { display:grid; grid-template-columns:auto repeat(3,1fr); gap:5pt 7pt; align-items:center; margin:4pt 0 8pt; page-break-inside:avoid; }
+  .ba img { width:100%; display:block; border-radius:4pt; border:0.6pt solid var(--bank-light); }
+  .ba .lab { writing-mode:vertical-rl; transform:rotate(180deg); font-size:8pt; font-weight:700; text-transform:uppercase; letter-spacing:0.6pt; color:var(--ink-soft); }
+  .ba .lab.after { color:var(--forest); }
+  .ba.mat4 { grid-template-columns:auto repeat(4,1fr); }
+  .ba.st { grid-template-columns:auto repeat(3,1.55in); justify-content:center; }
+  .cap { font-size:8.3pt; color:var(--ink-soft); text-align:center; margin-top:-5pt; margin-bottom:7pt; }
   .footer { margin-top:4pt; text-align:center; font-size:7.6pt; color:var(--ink-soft); font-style:italic; }
 </style>
 </head>
@@ -58,10 +65,10 @@
 
 <h2>Version v0.5 (December 2026)</h2>
 
-<p class="lead">Components and wording only &mdash; no rule or balance change. River Bankers won
+<p class="lead">Components, card art and wording only &mdash; no rule or balance change. River Bankers won
 The Game Crafter&rsquo;s contest, and one judge&rsquo;s #1 complaint was the fish track: the pawns
 were too big for its spaces. The judges&rsquo; table also stumbled over Trading Post&rsquo;s card
-text.</p>
+text, and players said the material icons were hard to tell apart.</p>
 
 <h3>Components</h3>
 <ul>
@@ -75,6 +82,56 @@ text.</p>
   <li>The online versions (web prototype, Board Game Arena and BoardWeaver) now draw the pawns as
       squares to match.</li>
 </ul>
+
+<h3>Card art <span class="tag">before &rarr; after</span></h3>
+<ul>
+  <li><strong>New material icons.</strong> Players called the old icons &ldquo;meatballs, spoons
+      and mickey mouse heads&rdquo;, and the logs icon read as a &ldquo;weird design&rdquo;. Every
+      material has a new icon: crossed logs, a stacked cairn of stones, a tied bundle of reeds, a tub
+      of mud, a hanging vine, two stacked clay bricks and, for flotsam, an old boot on the waves.</li>
+  <li><strong>Three colours changed</strong> so the materials are easier to tell apart: logs are a
+      lighter beige, reeds a yellower green and vines a darker green.</li>
+  <li><strong>Material cards are tinted</strong> in their material&rsquo;s colour, so you can tell
+      them apart across the table; wildcards are split diagonally between their two materials.
+      A small icon now sits beside the material name in the header, and Flotsam Raft mixes a
+      boot, a bottle and an oar.</li>
+  <li><strong>Thicker rings on material-card icons.</strong> The discs grow from 0.63&Prime; to
+      0.70&Prime; across, with the gap between them cut from 6pt to 3pt to make room. The white
+      centre is still the size of a worker, so a ring of the material&rsquo;s colour now shows around
+      a worker sitting on the icon, and you can tell what is under it. Wildcard rings are split down
+      the middle, half in each material&rsquo;s colour.</li>
+  <li><strong>Structure cards</strong> use the same new icons on their cost discs, drawn a little
+      smaller so they clear the ring, with a bigger count badge so the number doesn&rsquo;t hide
+      the icon.</li>
+</ul>
+<div style="break-inside:avoid">
+<div class="ba mat4">
+  <div class="lab ">Before</div>
+  <img src="release-notes-v0.5/mat-before-QuarryBank.png" alt="QuarryBank, before">
+  <img src="release-notes-v0.5/mat-before-SiltBank.png" alt="SiltBank, before">
+  <img src="release-notes-v0.5/mat-before-DriftwoodTangle.png" alt="DriftwoodTangle, before">
+  <img src="release-notes-v0.5/mat-before-FlotsamRaft.png" alt="FlotsamRaft, before">
+  <div class="lab after">After</div>
+  <img src="release-notes-v0.5/mat-after-QuarryBank.png" alt="QuarryBank, after">
+  <img src="release-notes-v0.5/mat-after-SiltBank.png" alt="SiltBank, after">
+  <img src="release-notes-v0.5/mat-after-DriftwoodTangle.png" alt="DriftwoodTangle, after">
+  <img src="release-notes-v0.5/mat-after-FlotsamRaft.png" alt="FlotsamRaft, after">
+</div>
+<p class="cap">Quarry Bank, Silt Bank, Driftwood Tangle (a Logs / Reeds wildcard) and Flotsam Raft</p>
+</div>
+<div style="break-inside:avoid">
+<div class="ba st">
+  <div class="lab ">Before</div>
+  <img src="release-notes-v0.5/st-before-DriftwoodSnag.png" alt="DriftwoodSnag, before">
+  <img src="release-notes-v0.5/st-before-HiddenCache.png" alt="HiddenCache, before">
+  <img src="release-notes-v0.5/st-before-RoyalLodge.png" alt="RoyalLodge, before">
+  <div class="lab after">After</div>
+  <img src="release-notes-v0.5/st-after-DriftwoodSnag.png" alt="DriftwoodSnag, after">
+  <img src="release-notes-v0.5/st-after-HiddenCache.png" alt="HiddenCache, after">
+  <img src="release-notes-v0.5/st-after-RoyalLodge.png" alt="RoyalLodge, after">
+</div>
+<p class="cap">Driftwood Snag, Hidden Cache and Royal Lodge (between them, all six building materials)</p>
+</div>
 
 <h3>Rule clarifications</h3>
 <ul>

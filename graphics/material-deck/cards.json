@@ -3,8 +3,8 @@
   "materials": {
     "logs": {
       "name": "Logs",
-      "color": "#8b5a2b",
-      "ink": "#5a3a18",
+      "color": "#c2a074",
+      "ink": "#6b5030",
       "glyph": "🪵"
     },
     "stones": {
@@ -15,8 +15,8 @@
     },
     "reeds": {
       "name": "Reeds",
-      "color": "#5a8e3a",
-      "ink": "#365821",
+      "color": "#9aa53a",
+      "ink": "#5f6820",
       "glyph": "🌾"
     },
     "mud": {
@@ -27,8 +27,8 @@
     },
     "vines": {
       "name": "Vines",
-      "color": "#3a6b2f",
-      "ink": "#244419",
+      "color": "#24501f",
+      "ink": "#122d10",
       "glyph": "🌿"
     },
     "clay": {

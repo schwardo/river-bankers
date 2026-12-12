@@ -1,11 +1,11 @@
 {
   "_comment": "River Bankers structure-deck card data. 49 main-deck cards (excludes species starter cards). Source: sim.js STRUCT_CARDS table. Effect prose uses standardized prefixes: 'End of game:', 'When built:', 'When you build:', 'Once per game (flip card):', 'At 0 on 🐟 track:', 'As an action:'. Cards without a matching prefix (continuous passives, reactive triggers) state the rule plainly. The 🐟 glyph is rendered inline by generate.py.",
   "materials": {
-    "logs":   { "name": "Logs",   "color": "#8b5a2b", "ink": "#5a3a18" },
+    "logs":   { "name": "Logs",   "color": "#c2a074", "ink": "#6b5030" },
     "stones": { "name": "Stones", "color": "#6e6e6e", "ink": "#3f3f3f" },
-    "reeds":  { "name": "Reeds",  "color": "#5a8e3a", "ink": "#365821" },
+    "reeds":  { "name": "Reeds",  "color": "#9aa53a", "ink": "#5f6820" },
     "mud":    { "name": "Mud",    "color": "#5c3a1f", "ink": "#3c2410" },
-    "vines":  { "name": "Vines",  "color": "#3a6b2f", "ink": "#244419" },
+    "vines":  { "name": "Vines",  "color": "#24501f", "ink": "#122d10" },
     "clay":   { "name": "Clay",   "color": "#c97c4a", "ink": "#7a4422" }
   },
   "cards": [

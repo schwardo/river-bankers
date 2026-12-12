@@ -4,7 +4,7 @@ Generate River Bankers Material card PNGs from template.svg + cards.json.
 
   Card geometry: 3.5" × 2.5" trim, 0.125" bleed → 3.75" × 2.75" full.
   Worker tokens are 0.63" discs (board-games.org, 2026-05-25); item icons
-  on the card face match that physical footprint at 45.36 pt diameter.
+  are 0.70" discs whose white centre matches that footprint (45.36 pt).
 
   Output: out/<CardName>face.png  (one per card, 24 total)
 
@@ -40,10 +40,29 @@ CANVAS_W_PT = 270.0
 CANVAS_H_PT = 198.0
 CANVAS_CENTER_X = CANVAS_W_PT / 2
 
-# Worker disc footprint = item-icon disc footprint (0.63" @ 72 DPI).
-ICON_DIAM_PT = 0.63 * 72.0      # 45.36
+# Item-icon discs (2026-12-11): a white centre the size of a worker
+# (0.63" = 45.36pt) inside a ring of the material's colour, 0.70" across
+# overall. The ring (~0.035" wide) stays visible around a worker sitting on
+# the icon, so you can still tell what's under it. 0.70" fits every card
+# with the gap between discs cut from 6pt to 3pt.
+WORKER_DIAM_PT = 0.63 * 72.0    # 45.36 — white centre
+ICON_DIAM_PT = 0.70 * 72.0      # 50.4 — whole disc, ring included
 ICON_RADIUS_PT = ICON_DIAM_PT / 2
-ICON_GAP_PT = 6.0
+ICON_RING_W_PT = (ICON_DIAM_PT - WORKER_DIAM_PT) / 2   # 2.52
+ICON_GAP_PT = 3.0
+# Icon art fills ~70% of the white centre (~31.8pt), the same icon-to-disc
+# ratio as the structure cards' cost discs.
+MATERIAL_GLYPH_SCALE = 1.134
+
+# Card paper: a pale tint of the material colour (82% white). Wildcards
+# split the paper diagonally: primary tint top-left, alternate bottom-right.
+PAPER_TINT = 0.82
+PAPER_TINT_OVERRIDE = {"mud": "#e3cfb8"}   # warmer, browner than the plain tint
+
+# Small icon left of the material name in the header (not on wildcards or
+# Flotsam Raft).
+HEADER_ICON_PT = 16.0
+HEADER_ICON_GAP_PT = 3.0
 
 # Vertical layout boundaries (pt, from top edge of full canvas).
 HEADER_BOTTOM_Y = 40            # header band ends here
@@ -98,6 +117,36 @@ def _load_icon_body(material_key: str) -> str:
 
 MATERIAL_GLYPHS = {key: _load_icon_body(key)
                    for key in ("logs", "stones", "reeds", "mud", "vines", "clay", "flotsam")}
+
+# Flotsam Raft mixes three pieces of flotsam (boot, bottle, oar), staggered
+# so each row and column differs. Indexed by icon position.
+FLOTSAM_GLYPHS = [MATERIAL_GLYPHS["flotsam"], _load_icon_body("flotsam-bottle"),
+                  _load_icon_body("flotsam-oar")]
+FLOTSAM_ORDER = [0, 1, 2, 2, 0, 1]
+
+
+def tint(material_key: str, materials) -> str:
+    """Pale card-paper tint for a material (PAPER_TINT of the way to white)."""
+    if material_key in PAPER_TINT_OVERRIDE:
+        return PAPER_TINT_OVERRIDE[material_key]
+    n = int(materials[material_key]["color"][1:], 16)
+    f = lambda v: round(v + (255 - v) * PAPER_TINT)
+    return "#%02x%02x%02x" % (f(n >> 16), f((n >> 8) & 255), f(n & 255))
+
+
+def render_paper(card, materials):
+    """Card paper inset 5pt past the trim line, tinted by material."""
+    out = (f'<rect x="14" y="14" width="242" height="170" rx="6" ry="6" '
+           f'fill="{tint(card["material"], materials)}"/>')
+    alt = card.get("wildAlt")
+    if alt:
+        out += ('\n  <defs><clipPath id="paperclip"><rect x="14" y="14" width="242" '
+                'height="170" rx="6" ry="6"/></clipPath></defs>'
+                f'\n  <polygon points="256,14 256,184 14,184" fill="{tint(alt, materials)}" '
+                'clip-path="url(#paperclip)"/>'
+                '\n  <line x1="55.3" y1="155" x2="219.0" y2="40" stroke="#6b5436" '
+                'stroke-width="0.6" stroke-opacity="0.7"/>')
+    return out
 
 
 def safe_filename(name: str) -> str:
@@ -158,56 +207,47 @@ WILD_GLYPH_DX = 10.0
 
 
 def render_icon_grid(card, mat, materials):
-    """SVG fragment with disc + shared-source glyph per icon. Wild cards
-    (cards.json `wildAlt`) draw both materials' silhouettes inside each
-    disc and ring the right half of the disc in the alt material's color
-    so the dual yield is unmistakable."""
+    """SVG fragment: one ringed disc + icon per item icon. Wild cards
+    (cards.json `wildAlt`) draw both materials' icons inside each disc and
+    split the ring down the middle: left half the primary material's colour,
+    right half the alternate's."""
     has_effect = bool(card.get("effect_text"))
     positions = icon_positions(card["icons"], has_effect)
     primary_key = card["material"]
     alt_key = card.get("wildAlt")
     color = mat["color"]
-    primary_glyph = MATERIAL_GLYPHS[primary_key]
-    alt_glyph = MATERIAL_GLYPHS[alt_key] if alt_key else None
-    alt_color = materials[alt_key]["color"] if alt_key else None
+    w = ICON_RING_W_PT
+    rm = ICON_RADIUS_PT - w / 2          # ring stroke centreline
 
     pieces = ['<g id="icon-grid" inkscape:label="Icons">']
-    for cx, cy in positions:
+    for i, (cx, cy) in enumerate(positions):
         if alt_key:
-            r = ICON_RADIUS_PT
-            # White fill + primary-color left half; right half stroked in the
-            # alt material's color so the disc rim itself signals "wild".
+            alt_color = materials[alt_key]["color"]
+            top, bot = cy - rm, cy + rm
             pieces.append(
-                f'  <circle cx="{cx:.3f}" cy="{cy:.3f}" r="{r:.3f}" '
-                f'fill="#ffffff" stroke="{color}" stroke-width="1.6"/>'
-            )
+                f'  <circle cx="{cx:.3f}" cy="{cy:.3f}" r="{ICON_RADIUS_PT:.3f}" fill="#ffffff"/>')
             pieces.append(
-                f'  <path d="M {cx:.3f} {cy - r:.3f} '
-                f'a {r:.3f} {r:.3f} 0 0 1 0 {2 * r:.3f}" '
-                f'fill="none" stroke="{alt_color}" stroke-width="1.6"/>'
-            )
+                f'  <path d="M {cx:.3f} {top:.3f} A {rm:.3f} {rm:.3f} 0 0 0 {cx:.3f} {bot:.3f}" '
+                f'fill="none" stroke="{color}" stroke-width="{w:.3f}"/>')
             pieces.append(
-                f'  <g transform="translate({cx - WILD_GLYPH_DX:.3f} {cy:.3f}) '
-                f'scale({WILD_GLYPH_SCALE})">\n'
-                f'    {primary_glyph}\n'
-                f'  </g>'
-            )
-            pieces.append(
-                f'  <g transform="translate({cx + WILD_GLYPH_DX:.3f} {cy:.3f}) '
-                f'scale({WILD_GLYPH_SCALE})">\n'
-                f'    {alt_glyph}\n'
-                f'  </g>'
-            )
+                f'  <path d="M {cx:.3f} {top:.3f} A {rm:.3f} {rm:.3f} 0 0 1 {cx:.3f} {bot:.3f}" '
+                f'fill="none" stroke="{alt_color}" stroke-width="{w:.3f}"/>')
+            for dx, key in ((-WILD_GLYPH_DX, primary_key), (WILD_GLYPH_DX, alt_key)):
+                pieces.append(
+                    f'  <g transform="translate({cx + dx:.3f} {cy:.3f}) '
+                    f'scale({WILD_GLYPH_SCALE})">\n'
+                    f'    {MATERIAL_GLYPHS[key]}\n'
+                    f'  </g>')
         else:
+            glyph = (FLOTSAM_GLYPHS[FLOTSAM_ORDER[i % len(FLOTSAM_ORDER)]]
+                     if primary_key == "flotsam" else MATERIAL_GLYPHS[primary_key])
             pieces.append(
-                f'  <circle cx="{cx:.3f}" cy="{cy:.3f}" r="{ICON_RADIUS_PT:.3f}" '
-                f'fill="#ffffff" stroke="{color}" stroke-width="1.2"/>'
-            )
+                f'  <circle cx="{cx:.3f}" cy="{cy:.3f}" r="{rm:.3f}" '
+                f'fill="#ffffff" stroke="{color}" stroke-width="{w:.3f}"/>')
             pieces.append(
-                f'  <g transform="translate({cx:.3f} {cy:.3f})">\n'
-                f'    {primary_glyph}\n'
-                f'  </g>'
-            )
+                f'  <g transform="translate({cx:.3f} {cy:.3f}) scale({MATERIAL_GLYPH_SCALE})">\n'
+                f'    {glyph}\n'
+                f'  </g>')
     pieces.append("</g>")
     return "\n  ".join(pieces)
 
@@ -283,15 +323,28 @@ def render_header_block(card, materials):
     # Bold renders ~0.95 × font-size per char as drawn by Inkscape (wider
     # than nominal); DejaVu Sans Bold ~0.65. We add 12pt of breathing
     # room between title and label so they don't kiss.
+    show_icon = not alt_key and card["material"] != "flotsam"
     label_w = len(mat_label_text) * 7.5 * 0.65 + len(icons_tag) * 6.5 * 0.65
+    if show_icon:
+        label_w += HEADER_ICON_PT + HEADER_ICON_GAP_PT
     title = card["name"]
     for size in (13, 12, 11, 10, 9, 8):
         title_w = len(title) * size * 0.95
         if title_w + label_w + 12 <= 226:
             break
+    header_icon = ""
+    if show_icon:
+        # Measured (not estimated) label width, so the icon sits a fixed gap
+        # left of the label's ink.
+        label_left = 248 - _text_width_pt(mat_label_text + " ", 7.5, bold=True) \
+            - _text_width_pt(icons_tag.strip(), 6.5)
+        cx = label_left - HEADER_ICON_GAP_PT - HEADER_ICON_PT / 2
+        header_icon = (f'\n  <g transform="translate({cx:.2f} 29) '
+                       f'scale({HEADER_ICON_PT / 30.0:.4f})">'
+                       f'{MATERIAL_GLYPHS[card["material"]]}</g>')
     # Baseline y nudges with font so caps stay vertically centered in the
     # 18..40 header band (center y ≈ 31).
-    title_y = {13: 35, 12: 35, 11: 34, 10: 34, 9: 33}[size]
+    title_y = {13: 35, 12: 35, 11: 34, 10: 34, 9: 33, 8: 33}[size]
     # Inkscape's CSS engine treats class-based font-size as more specific
     # than the style attribute, so we inline the font properties directly
     # (matching `.card-name` minus the class-bound size).
@@ -303,8 +356,23 @@ def render_header_block(card, materials):
         f'class="mat-label" fill="{mat["ink"]}">'
         f'{html.escape(mat_label_text)} '
         f'<tspan class="icons-tag">{html.escape(icons_tag.strip())}</tspan>'
-        f'</text>'
+        f'</text>' + header_icon
     )
+
+
+_FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
+_font_cache = {}
+
+
+def _text_width_pt(text: str, size_pt: float, bold: bool = False) -> float:
+    """Advance width of `text` in DejaVu Sans (Bold), in canvas units.
+    The canvas's user unit is 1pt, but CSS `pt` font sizes are 4/3 of a
+    user unit (1pt = 1.333px, and a user unit is a px), so scale by 96/72."""
+    from PIL import ImageFont
+    name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
+    if name not in _font_cache:
+        _font_cache[name] = ImageFont.truetype(str(_FONT_DIR / name), 1000)
+    return _font_cache[name].getlength(text) * size_pt * (96 / 72) / 1000
 
 
 # Player-count tier badge: cards with 4 icons join the deck only at 3P+,
@@ -361,6 +429,7 @@ def render_tier_badge(card):
 def render_card_svg(template: str, card, materials):
     mat = materials[card["material"]]
     out = template
+    out = out.replace("{{PAPER}}", render_paper(card, materials))
     out = out.replace("{{MAT_COLOR}}", mat["color"])
     out = out.replace("{{MAT_COLOR_INK}}", mat["ink"])
     out = out.replace("{{HEADER_BLOCK}}", render_header_block(card, materials))

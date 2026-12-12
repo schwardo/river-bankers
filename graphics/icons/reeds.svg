@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Canonical "reeds" silhouette: three stalks with seed heads. Colors baked
-     from MATERIALS.reeds (color #5a8e3a, ink #365821). -->
+<!-- Canonical "reeds" icon: reed bundle with a wide flared base and a brown cord tie (#9aa53a / ink #5f6820).
+     Chosen 2026-12-12 from the material icon options sheet (id reeds-c).
+     Both card generators (material-deck / structure-deck) and the rulebook
+     read this file; web/index.html keeps an inline copy (MAT_ICON_SVG). -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 30 30">
-  <g stroke="#365821" stroke-width="1.5" stroke-linecap="round">
-    <line x1="-8" y1="13" x2="-8" y2="-2"/>
-    <line x1="0"  y1="14" x2="0"  y2="-6"/>
-    <line x1="8"  y1="13" x2="8"  y2="-2"/>
-  </g>
-  <ellipse cx="-8" cy="-5" rx="3" ry="6"   fill="#5a8e3a" stroke="#365821" stroke-width="1.0"/>
-  <ellipse cx="0"  cy="-9" rx="3" ry="6.5" fill="#5a8e3a" stroke="#365821" stroke-width="1.0"/>
-  <ellipse cx="8"  cy="-5" rx="3" ry="6"   fill="#5a8e3a" stroke="#365821" stroke-width="1.0"/>
+<g>
+<path d="M -7.5 -13 L -6 -11 L -4.5 -13.5 L -3 -11 L -1.5 -14 L 0 -11 L 1.5 -14 L 3 -11 L 4.5 -13.5 L 6 -11 L 7.5 -13 L 2 0 L 8.5 13 L -8.5 13 L -2 0 Z" fill="#9aa53a" stroke="#5f6820" stroke-width="1.1" stroke-linejoin="round" /><path d="M -4.5 -12 L -1.2 0 L -5.5 12.5 M -1.5 -12 L -0.4 0 L -1.8 12.5 M 1.5 -12 L 0.4 0 L 1.8 12.5 M 4.5 -12 L 1.2 0 L 5.5 12.5" fill="none" stroke="#5f6820" stroke-width="0.6" /><rect x="-3.4" y="-2.2" width="6.8" height="4.4" rx="1" fill="#7a5530" stroke="#3c2410" stroke-width="0.9" /><path d="M -3.4 0 L 3.4 0" stroke="#3c2410" stroke-width="0.7" />
+</g>
 </svg>

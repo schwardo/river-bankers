@@ -126,39 +126,21 @@ def load_chit(species, diameter):
     _CHIT_CACHE[key] = out
     return out
 
-# Card-icon layout constants from graphics/material-deck/generate.py
-ICON_DIAM_PT = 0.63 * 72.0       # 45.36 pt
-ICON_GAP_PT  = 6.0
-CANVAS_W_PT  = 270.0
-CANVAS_H_PT  = 198.0
-ICON_AREA_TOP_PT             = 44.0
-ICON_AREA_BOTTOM_VANILLA_PT  = 178.0
-ICON_AREA_BOTTOM_EFFECT_PT   = 154.0
-ICON_LAYOUTS = {4: [4], 5: [3, 2], 7: [4, 3], 8: [4, 4]}
+# Card-icon layout comes straight from graphics/material-deck/generate.py so
+# the tokens land on the printed discs. The web card PNGs are cropped to the
+# trim line, 252x180 pt starting at (9, 9) on the 270x198 canvas.
+sys.path.insert(0, str(GFX / 'material-deck'))
+import generate as _matgen  # noqa: E402
+TRIM_X_PT, TRIM_Y_PT = 9.0, 9.0
+TRIM_W_PT, TRIM_H_PT = 252.0, 180.0
+ICON_DIAM_PT = _matgen.WORKER_DIAM_PT   # a worker covers the disc's white centre (0.63")
+CANVAS_W_PT = TRIM_W_PT                 # chit diameter = card_w * ICON_DIAM_PT / CANVAS_W_PT
 
 def icon_centers_for(icon_count, has_effect):
-    """Return [(x_ratio, y_ratio), ...] for icon centers within a card,
-    expressed as fractions of card width/height (logical 270×198)."""
-    rows = ICON_LAYOUTS[icon_count]
-    top = ICON_AREA_TOP_PT
-    bottom = ICON_AREA_BOTTOM_EFFECT_PT if has_effect else ICON_AREA_BOTTOM_VANILLA_PT
-    avail = bottom - top
-    radius = ICON_DIAM_PT / 2
-    if len(rows) == 1:
-        ys = [top + avail / 2]
-    else:
-        rows_h = 2 * ICON_DIAM_PT + ICON_GAP_PT
-        cy_top = top + (avail - rows_h) / 2 + radius
-        cy_bot = cy_top + ICON_DIAM_PT + ICON_GAP_PT
-        ys = [cy_top, cy_bot]
-    out = []
-    for ri, count in enumerate(rows):
-        row_w = count * ICON_DIAM_PT + (count - 1) * ICON_GAP_PT
-        x_first = CANVAS_W_PT / 2 - row_w / 2 + radius
-        for ci in range(count):
-            cx = x_first + ci * (ICON_DIAM_PT + ICON_GAP_PT)
-            out.append((cx / CANVAS_W_PT, ys[ri] / CANVAS_H_PT))
-    return out
+    """Return [(x_ratio, y_ratio), ...] for icon centers as fractions of the
+    trimmed web card's width/height."""
+    return [((x - TRIM_X_PT) / TRIM_W_PT, (y - TRIM_Y_PT) / TRIM_H_PT)
+            for x, y in _matgen.icon_positions(icon_count, has_effect)]
 
 def load_blank(diameter):
     img = Image.open(BLANK_PATH).convert('RGBA')
@@ -319,6 +301,7 @@ def render_wide_overview(seed=7, phase='mid'):
             (card_target_w, int(card_target_w * 750 / 1050)), Image.LANCZOS)
         paste_card_in_slot(canvas, (rb_x, rb_y), deck_box, back)
 
+    placed_names, covered = {}, set()
     for slot_name, slot_svg in RIVER_SLOTS.items():
         cards = river_state[slot_name]
         for i, card_name in enumerate(cards):
@@ -334,6 +317,10 @@ def render_wide_overview(seed=7, phase='mid'):
             card_img = load_card_material(card_name, card_target_w)
             placed_cards[f'{slot_name}.{i}'] = paste_card_in_slot(
                 canvas, (rb_x, rb_y), box, card_img)
+            placed_names[f'{slot_name}.{i}'] = card_name
+            # A third card stacks on the second, hiding it.
+            if i == 2:
+                covered.add(f'{slot_name}.1')
 
     # Shoreline column — landscape material cards stacked vertically in the
     # narrow strip to the right of the river board. Each card had workers on
@@ -367,7 +354,7 @@ def render_wide_overview(seed=7, phase='mid'):
         # Workers: at least 1, up to min(icons, 4). Mix of species.
         meta = mat_lookup.get(name)
         icon_count = meta['icons'] if meta else 5
-        has_effect = bool(meta and meta.get('effect'))
+        has_effect = bool(meta and meta.get('effect_text'))
         centers = icon_centers_for(icon_count, has_effect=has_effect)
         n_workers = random.randint(1, min(len(centers), 4))
         species_choices = random.sample(SPECIES, k=min(n_workers, len(SPECIES)))
@@ -380,19 +367,24 @@ def render_wide_overview(seed=7, phase='mid'):
                        shore_chits[species_choices[j]])
 
     # Place workers (random species) on a subset of placed river cards.
-    species_chits_small = {sp: load_chit(sp, 18) for sp in SPECIES}
+    species_chits_small = {sp: load_chit(sp, 18) for sp in SPECIES}  # tableau panels
+    # Workers sit on the card's printed icon discs, sized to a worker (0.63").
     worker_density = profile['worker_density']
     for key, box in placed_cards.items():
         cx, cy, cw, ch = box
-        if 'HW' in key:
+        if 'HW' in key or key in covered:
             n_workers = 0
         else:
             n_workers = random.choice(worker_density)
-        for i in range(n_workers):
+        if not n_workers:
+            continue
+        meta = mat_lookup.get(placed_names[key])
+        centers = icon_centers_for(meta['icons'], bool(meta.get('effect_text')))
+        chit_d = max(10, int(cw * ICON_DIAM_PT / CANVAS_W_PT))
+        for i in range(min(n_workers, len(centers))):
             sp = random.choice(SPECIES)
-            wx = cx + 12 + i * 18
-            wy = cy + ch - 22
-            paste_chit(canvas, wx, wy, species_chits_small[sp])
+            rx, ry = centers[i]
+            paste_chit(canvas, cx + int(rx * cw), cy + int(ry * ch), load_chit(sp, chit_d))
 
     # Pawns on the fish-track. Match the species order to a sensible fish-track
     # distribution drawn from the phase profile, then place chits as pawns.

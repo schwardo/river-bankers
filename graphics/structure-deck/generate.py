@@ -72,7 +72,7 @@ VP_Y = 37.0
 # wide; gap between slots stretches to fill the row (with a max so a 1-
 # or 2-element card doesn't fling its icons to the edges).
 COST_ROW_Y = 78.0                   # vertical center of the FIRST row
-COST_ROW_GAP_Y = 66.0               # vertical distance between row centers
+COST_ROW_GAP_Y = 76.0               # vertical distance between row centers
 COST_ROW_X = 26.0                   # 8pt inset from the header / effect boxes
 COST_ROW_W = 146.0                  # 162pt safe area − 2×8pt inset
 COST_ELEMENT_W = 32.0               # slot width = material disc diameter
@@ -114,11 +114,17 @@ _FONT_DESCENDER = 1.5
 ICONS_DIR = HERE.parent / "icons"
 _SVG_TAG_RE = re.compile(r"<svg\b[^>]*>(.*?)</svg>", re.DOTALL)
 # Shared silhouettes are authored at ~28pt extent (±14 in their viewBox).
-# We want them at ~27pt visual extent (±13.5pt) — same as the pre-shared
-# inline copy used here — so they fill the 32pt disc with a sliver of
-# inner padding and the lower-right count badge clips the silhouette by
-# only a hair (intentional: badge always sits on top).
-COST_GLYPH_SCALE = 0.95
+# At 0.80 they fill ~70% of the 32pt disc, leaving clear space inside the
+# ring; the lower-right count badge still sits on top of the icon's edge.
+COST_GLYPH_SCALE = 0.80             # icon ~22.4pt in the 32pt disc (~70%, same ratio as material cards)
+
+# Count badge on each cost disc (2026-12-12): bigger so the number doesn't
+# hide the icon, and pushed further off-centre so it only overlaps the rim.
+COUNT_BADGE_DX = 13.0               # badge centre offset (+dx, +dx) from disc centre (was 9)
+COUNT_BADGE_R = 9.5                 # was 6
+COUNT_BADGE_FONT_PT = 10.0          # was 8; keep in sync with .cost-number in template.svg
+# Cost labels (fish label too, to stay aligned) sit 4pt lower to clear the badge.
+COST_LABEL_DY = 4.0
 
 
 def _load_icon_body(material_key: str) -> str:
@@ -270,7 +276,7 @@ def _render_fish_slot(card, cx: float, cy: float):
     # Same baseline as the material labels so all cost labels in a row line
     # up horizontally (fish slot has more visual whitespace above the label
     # since its glyph footprint is smaller than the 32pt disc — that's fine).
-    label_y = cy + COST_DISC_RADIUS_PT + 16
+    label_y = cy + COST_DISC_RADIUS_PT + 16 + COST_LABEL_DY
     return (
         f'  <text x="{num_x:.2f}" y="{cy + 5:.2f}" class="fish-text">{n}</text>\n'
         f'  <g transform="translate({glyph_cx:.2f} {cy:.2f})">{_FISH_GLYPH}</g>\n'
@@ -289,16 +295,18 @@ def _render_material_slot(mat_key: str, count: int, mat_spec: dict, cx: float, c
     glyph_svg = MATERIAL_GLYPHS[mat_key]
     # Label baseline sits ~16pt below the disc bottom; ink color so it ties
     # back to the material visually without competing with the disc rim.
-    label_y = cy + r + 16
+    label_y = cy + r + 16 + COST_LABEL_DY
+    d = COUNT_BADGE_DX
     return (
         f'  <circle cx="{cx:.2f}" cy="{cy}" r="{r}" fill="#ffffff" '
         f'stroke="{color}" stroke-width="1.6"/>\n'
         f'  <g transform="translate({cx:.2f} {cy}) scale({COST_GLYPH_SCALE})">\n'
         f'    {glyph_svg}\n'
         f'  </g>\n'
-        f'  <circle cx="{cx + 9:.2f}" cy="{cy + 9:.2f}" r="6" '
+        f'  <circle cx="{cx + d:.2f}" cy="{cy + d:.2f}" r="{COUNT_BADGE_R}" '
         f'fill="#ffffff" stroke="{ink}" stroke-width="1.2"/>\n'
-        f'  <text x="{cx + 9:.2f}" y="{cy + 12.3:.2f}" class="cost-number">{count}</text>\n'
+        f'  <text x="{cx + d:.2f}" y="{cy + d + COUNT_BADGE_FONT_PT * 0.41:.2f}" '
+        f'class="cost-number">{count}</text>\n'
         f'  <text x="{cx:.2f}" y="{label_y:.2f}" class="cost-label" fill="{ink}">{name} ×{count}</text>'
     )
 

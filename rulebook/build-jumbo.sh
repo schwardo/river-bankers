@@ -49,19 +49,19 @@ override = """
        its @bottom-center page-number counter intact. */
     @page { size: 8.25in 10.25in; margin: 0.6in; }
     /* The roomier 0.6in margin costs ~3 pages of text area; scale content down
-       7% to claw them back and land on exactly 16 pages (TGC needs a multiple
-       of 4). The cliff is just above: 0.94 still fits, 0.95+ spills to 19, so
-       there is only ~1pt of slack. Re-check the page count after ANY prose edit
-       or if either number changes. */
-    body { zoom: 0.93; }
+       8% to claw them back and land on exactly 16 pages (TGC needs a multiple
+       of 4). Was 0.93 until 2026-12-12, when the supply-table footnote under
+       the Quick Reference spilled onto a 17th page. Slack is ~1pt: re-check
+       the page count after ANY prose edit or if either number changes. */
+    body { zoom: 0.92; }
     /* Cover full-bleed: the Letter already sets .cover{page:cover-page}; zero
        that page's margin so the gradient reaches the physical edge, and fill the
        page with 0.6in padding to hold art well inside the 0.25in safe zone. */
     @page cover-page { size: 8.25in 10.25in; margin: 0; }
-    /* Counter-zoom the cover back to 1.0 (nested zoom multiplies: 0.93 x 1.0753
+    /* Counter-zoom the cover back to 1.0 (nested zoom multiplies: 0.92 x 1.0870
        = 1). Without this the body zoom shrinks the full-bleed page to 7.59x9.43in
        and leaves white strips along the right and bottom edges. */
-    .cover { width: 8.25in; height: 10.25in; margin: 0; padding: 0.6in; box-sizing: border-box; zoom: 1.0752688; }
+    .cover { width: 8.25in; height: 10.25in; margin: 0; padding: 0.6in; box-sizing: border-box; zoom: 1.0869565; }
     .cover img.logo { width: 6.0in; max-height: 5.0in; }
   </style>
 """

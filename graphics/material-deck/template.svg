@@ -11,8 +11,8 @@
     Safe area:          18,18 -> 252,180  (3.25" x 2.25")
 
   Worker tokens are 0.63"-diameter discs → 45.36 pt at 72 DPI.
-  Item icons on the card MUST match that physical footprint
-  (graphics/material-deck/board-games.org spec).
+  Item icons are 0.70" discs whose white centre matches that footprint,
+  inside a ring of the material colour.
 
   The generator script (generate.py) substitutes {{TOKENS}}
   below with per-card values. Open this file in Inkscape to
@@ -46,8 +46,9 @@
        (The web post-process crops to the trim line + rounds the corners.) -->
   <rect x="0" y="0" width="270" height="198" fill="#6b5436"/>
 
-  <!-- Paper inset 5pt past the trim line → 5pt visible brown frame. -->
-  <rect x="14" y="14" width="242" height="170" rx="6" ry="6" fill="#faf3e3"/>
+  <!-- Paper inset 5pt past the trim line → 5pt visible brown frame,
+       tinted by material (wildcards split diagonally). -->
+  {{PAPER}}
 
   <!-- Header band tinted in the material color (translucent). -->
   <rect x="18" y="18" width="234" height="22" rx="3" ry="3"
