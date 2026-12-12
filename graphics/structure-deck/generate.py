@@ -108,16 +108,17 @@ _FONT_DESCENDER = 1.5
 # Same canonical silhouettes as graphics/icons/<material>.svg — the source
 # of truth shared with material-deck/generate.py and the web prototype.
 # Each source SVG uses viewBox="-15 -15 30 30" with shapes occupying ~±14
-# units; we shrink them to 80% (COST_GLYPH_SCALE) so they fit the smaller
+# units; we shrink them to ~70% (COST_GLYPH_SCALE) so they fit the smaller
 # 32pt cost disc with a count badge tucked into the lower-right corner.
 # Edit graphics/icons/<material>.svg (not this code) to change the art.
 ICONS_DIR = HERE.parent / "icons"
 _SVG_TAG_RE = re.compile(r"<svg\b[^>]*>(.*?)</svg>", re.DOTALL)
 # Shared silhouettes are authored at ~28pt extent (±14 in their viewBox).
-# At 0.80 they span ~22.4pt of the 32pt disc (~70%), leaving ~4.8pt of
-# padding to the ring. MATERIAL_GLYPH_SCALE in material-deck is set so the
-# icon-to-disc ratio is the same across decks (2026-12-11; was 0.95, ~83%).
-COST_GLYPH_SCALE = 0.80
+# We want them at ~27pt visual extent (±13.5pt) — same as the pre-shared
+# inline copy used here — so they fill the 32pt disc with a sliver of
+# inner padding and the lower-right count badge clips the silhouette by
+# only a hair (intentional: badge always sits on top).
+COST_GLYPH_SCALE = 0.95
 
 
 def _load_icon_body(material_key: str) -> str:
