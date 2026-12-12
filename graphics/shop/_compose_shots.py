@@ -58,6 +58,7 @@ MATERIAL_DIR  = GFX / 'material-deck' / 'out' / 'web'
 STRUCTURE_DIR = GFX / 'structure-deck' / 'out' / 'web'
 STARTER_DIR   = GFX / 'starter-deck' / 'out' / 'web'
 CHIT_DIR      = GFX / 'worker-chits'
+PAWN_DIR      = CHIT_DIR / 'tgc-pawns'
 BLANK_PATH    = GFX / 'blank-chit' / 'blank-chit.png'
 RIVER_PNG     = GFX / 'river-board' / 'river-board.png'
 FISH_PNG      = GFX / 'fish-board' / 'fish-board.png'
@@ -141,6 +142,15 @@ def icon_centers_for(icon_count, has_effect):
     trimmed web card's width/height."""
     return [((x - TRIM_X_PT) / TRIM_W_PT, (y - TRIM_Y_PT) / TRIM_H_PT)
             for x, y in _matgen.icon_positions(icon_count, has_effect)]
+
+_PAWN_CACHE = {}
+def load_pawn(species, size):
+    """Load the fish-track pawn: TGC's 0.5" Small Square Chit, face side."""
+    key = (species, size)
+    if key not in _PAWN_CACHE:
+        img = Image.open(PAWN_DIR / f'{species.capitalize()}[face].png').convert('RGBA')
+        _PAWN_CACHE[key] = img.resize((size, size), Image.LANCZOS)
+    return _PAWN_CACHE[key]
 
 def load_blank(diameter):
     img = Image.open(BLANK_PATH).convert('RGBA')
@@ -386,13 +396,13 @@ def render_wide_overview(seed=7, phase='mid'):
             rx, ry = centers[i]
             paste_chit(canvas, cx + int(rx * cw), cy + int(ry * ch), load_chit(sp, chit_d))
 
-    # Pawns on the fish-track. Match the species order to a sensible fish-track
-    # distribution drawn from the phase profile, then place chits as pawns.
+    # Pawns on the fish-track: the 0.5" square chits, at true scale so each
+    # one sits on a single cell like the printed board.
     pawn_xy = fish_track_pixel(fb_x, fb_y, fb_w, fb_h)
+    pawn_size = round(FISH_PAWN_IN * PX_PER_IN * fb_w / FISH_SVG_SIZE)
     for sp, pos in zip(SPECIES, profile['pawn_positions']):
         px, py = pawn_xy(pos)
-        pawn = load_chit(sp, 18)
-        paste_chit(canvas, px, py, pawn)
+        paste_chit(canvas, px, py, load_pawn(sp, pawn_size))
 
     # Player tableaus along the bottom (2x2 grid). Top of strip starts below
     # the shoreline row, leaving the river board untouched.
@@ -424,29 +434,41 @@ def _font(size, bold=False):
     except Exception:
         return ImageFont.load_default()
 
+# Fish-board geometry, from graphics/fish-board/generate-board.js: an 8"
+# board at 100 px/in plus 0.125" bleed on each side (viewBox -12.5..812.5).
+# 60 cells clockwise from the upper-left corner (0): 4 square corners (0, 15,
+# 30, 45) of BAND, and 14 edge cells per side between them.
+PX_PER_IN = 100
+FISH_TRIM = 800
+FISH_BLEED = 12.5
+FISH_SVG_SIZE = FISH_TRIM + 2 * FISH_BLEED   # 825
+FISH_BAND = 56
+FISH_EDGE_CELLS = 14
+FISH_EDGE_LEN = (FISH_TRIM - 2 * FISH_BAND) / FISH_EDGE_CELLS
+FISH_PAWN_IN = 0.5                           # TGC Small Square Chit
+
+def fish_cell_center(space):
+    """Centre of fish-track cell `space` (0..59) in board units (trim origin)."""
+    s = space % 60
+    side, k = divmod(s, 15)          # k == 0 is the side's leading corner
+    near, far = FISH_BAND / 2, FISH_TRIM - FISH_BAND / 2
+    along = near if k == 0 else FISH_BAND + (k - 0.5) * FISH_EDGE_LEN
+    if side == 0:   # top, left to right
+        return along, near
+    if side == 1:   # right, top to bottom
+        return far, along
+    if side == 2:   # bottom, right to left
+        return FISH_TRIM - along, far
+    return near, FISH_TRIM - along   # left, bottom to top
+
 def fish_track_pixel(fb_x, fb_y, fb_w, fb_h):
-    """Return a function mapping fish-track space (0..59) to a canvas pixel.
-    The fish board's outer ring of 60 squares occupies the perimeter; this is
-    an approximation that places pawns visibly along the ring.
-    """
-    margin = int(fb_w * 0.05)
-    inner_w = fb_w - 2 * margin
-    inner_h = fb_h - 2 * margin
+    """Return a function mapping fish-track space (0..59) to the canvas pixel
+    at the centre of that cell on the pasted fish board."""
+    sx, sy = fb_w / FISH_SVG_SIZE, fb_h / FISH_SVG_SIZE
     def f(space):
-        s = space % 60
-        # 15 per side
-        if s <= 14:
-            # top row, left-to-right
-            t = s / 14
-            return (fb_x + margin + int(t * inner_w), fb_y + margin // 2 + 14)
-        if s <= 29:
-            t = (s - 14) / 15
-            return (fb_x + fb_w - margin // 2 - 14, fb_y + margin + int(t * inner_h))
-        if s <= 44:
-            t = (s - 29) / 15
-            return (fb_x + fb_w - margin - int(t * inner_w), fb_y + fb_h - margin // 2 - 14)
-        t = (s - 44) / 15
-        return (fb_x + margin // 2 + 14, fb_y + fb_h - margin - int(t * inner_h))
+        bx, by = fish_cell_center(space)
+        return (fb_x + round((bx + FISH_BLEED) * sx),
+                fb_y + round((by + FISH_BLEED) * sy))
     return f
 
 def draw_player_tableau(canvas, tx, ty, tw, th, species, str_iter,
