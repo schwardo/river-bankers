@@ -78,10 +78,13 @@ _FONT_DESCENDER = 1.5
 # Per-material icon glyphs — pulled from graphics/icons/<material>.svg, the
 # single canonical source shared with structure-deck/generate.py and the
 # web prototype. Each source SVG uses viewBox="-15 -15 30 30" with the
-# silhouette occupying roughly ±14 units; rendering at native scale fills
-# the 45.36 pt (0.63") disc with ~7 pt of inner padding. Edit the SVG
+# silhouette occupying roughly ±14 units; rendered at MATERIAL_GLYPH_SCALE
+# (~31.8pt) they fill ~70% of the 45.36 pt (0.63") disc -- the same
+# icon-to-disc ratio as the structure cards' 32pt cost discs at
+# COST_GLYPH_SCALE 0.80 (2026-12-11; was native 1.0, ~62%). Edit the SVG
 # files (not this code) to change the glyph art.
 ICONS_DIR = HERE.parent / "icons"
+MATERIAL_GLYPH_SCALE = 1.134  # 0.70 * 45.36 / 28
 _SVG_TAG_RE = re.compile(r"<svg\b[^>]*>(.*?)</svg>", re.DOTALL)
 
 
@@ -204,7 +207,8 @@ def render_icon_grid(card, mat, materials):
                 f'fill="#ffffff" stroke="{color}" stroke-width="1.2"/>'
             )
             pieces.append(
-                f'  <g transform="translate({cx:.3f} {cy:.3f})">\n'
+                f'  <g transform="translate({cx:.3f} {cy:.3f}) '
+                f'scale({MATERIAL_GLYPH_SCALE})">\n'
                 f'    {primary_glyph}\n'
                 f'  </g>'
             )
