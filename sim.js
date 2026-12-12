@@ -1095,6 +1095,12 @@ function canBuild(structure, workersByMat, p = null) {
   return canCoverWithWild(deficits, workersByMat._wildPools || []);
 }
 
+// Stone Tool measurement variants (RB_STONETOOL): 'live' (default), 'off'
+// (effect ablated, printed VP kept), '2for1' (2 Stones workers substitute
+// for 1 of another material). The live card is 'live'; the others exist only
+// for the 2026-12-12 starter-outlier audit.
+const STONE_TOOL_MODE = process.env.RB_STONETOOL || 'live';
+if (STONE_TOOL_MODE === 'off') STRUCTURE_EFFECT_DISABLED['Stone Tool'] = true;
 function effectiveBuildCost(struct, p, wbm) {
   const eff = {};
   for (const m in struct.cost) eff[m] = struct.cost[m];
@@ -1116,9 +1122,11 @@ function effectiveBuildCost(struct, p, wbm) {
   let stoneToolUsed = false;
   if (hasEffect(p, 'Stone Tool') && !p.stoneToolUsed) {
     // Wild stones (Bramble Shoal) count too — see Charcoal Pit.
+    // RB_STONETOOL=2for1 (measurement only): 2 Stones workers stand in for 1.
+    const stIn = STONE_TOOL_MODE === '2for1' ? 2 : 1;
     const pick = bestSubstitution(eff, wbm, Object.keys(struct.cost)
       .filter(m => m !== 'stones' && eff[m] > 0)
-      .map(m => ({ ...eff, [m]: eff[m] - 1, stones: (eff.stones || 0) + 1 })));
+      .map(m => ({ ...eff, [m]: eff[m] - 1, stones: (eff.stones || 0) + stIn })));
     if (pick) { Object.assign(eff, pick); stoneToolUsed = true; }
   }
   // Treaty Stone: once per build, cover 1 missing of one material by paying
@@ -3759,7 +3767,7 @@ function performBuild(state, playerIdx, handIdx) {
   const wbm = playerWorkersByMaterial(state, playerIdx);
   const { eff: effCost, granaryUsed, stoneToolUsed } = effectiveBuildCost(struct, p, wbm);
   if (granaryUsed) p.granaryUsed = true;
-  if (stoneToolUsed) p.stoneToolUsed = true;
+  if (stoneToolUsed) { p.stoneToolUsed = true; noteEffectUse(state, 'Stone Tool'); }
   // Track how many workers we actually pull off cards (for supply refund) —
   // this can differ from effCost when Old Growth doubles a card's yield.
   let workersReturned = 0;
@@ -6742,7 +6750,10 @@ function sweepSpeciesStarters(numGamesArg, numPArg, workersArg) {
     egPlayOut(state, 'fish', 0, simFishLine(numP), 'd');
   }
 
-  const starters = STRUCTURE_TEMPLATES.filter(s => s.species);
+  // RB_STARTERS_ONLY="Stone Tool,Kelp Bed" restricts the sweep to those cards.
+  const only = process.env.RB_STARTERS_ONLY
+    ? process.env.RB_STARTERS_ONLY.split(',').map(x => x.trim()) : null;
+  const starters = STRUCTURE_TEMPLATES.filter(s => s.species && (!only || only.includes(s.name)));
   const baseline = 100 / numP;
 
   console.log(`\nRiver Bankers per-starter forced-pick measurement`);
@@ -6755,7 +6766,7 @@ function sweepSpeciesStarters(numGamesArg, numPArg, workersArg) {
     const card = starters[i];
     process.stderr.write(`\rCard [${i + 1}/${starters.length}] ${card.name.padEnd(22)} `);
     setForcedSpeciesStarter({ [card.species]: card.name });
-    let games = 0, wins = 0, totalVP = 0;
+    let games = 0, wins = 0, totalVP = 0, uses = 0;
     for (let g = 0; g < numGames; g++) {
       const state = newGame(numP, workers);
       const player = state.players.find(p => p.species === card.species);
@@ -6768,6 +6779,7 @@ function sweepSpeciesStarters(numGamesArg, numPArg, workersArg) {
       }));
       scored.sort((a, b) => b.vp - a.vp || a.timePos - b.timePos);
       games += 1;
+      uses += (state.metrics.effectUses[card.name] || 0);
       totalVP += scored.find(s => s.idx === player.idx).vp;
       if (scored[0].idx === player.idx) wins += 1;
     }
@@ -6778,6 +6790,7 @@ function sweepSpeciesStarters(numGamesArg, numPArg, workersArg) {
       wins,
       winPct: 100 * wins / games,
       avgVP: totalVP / games,
+      usePct: 100 * uses / games,
     });
   }
   setForcedSpeciesStarter(null);
@@ -6788,9 +6801,9 @@ function sweepSpeciesStarters(numGamesArg, numPArg, workersArg) {
   const emoji = { beaver: '🦫', otter: '🦦', muskrat: '🐭', mink: '🦡' };
   console.log(
     pad('Starter', 22) + padL('games', 7) + padL('wins', 7) +
-    padL('win%', 8) + padL('Δ base', 9) + padL('avgVP', 8)
+    padL('win%', 8) + padL('Δ base', 9) + padL('avgVP', 8) + padL('used%', 8)
   );
-  console.log('-'.repeat(22 + 7 + 7 + 8 + 9 + 8));
+  console.log('-'.repeat(22 + 7 + 7 + 8 + 9 + 8 + 8));
   for (const sp of speciesOrder) {
     const rows = results.filter(r => r.species === sp);
     if (rows.length === 0) continue;
@@ -6802,7 +6815,8 @@ function sweepSpeciesStarters(numGamesArg, numPArg, workersArg) {
         pad('  ' + r.name, 22) + padL(r.games, 7) + padL(r.wins, 7) +
         padL(r.winPct.toFixed(1) + '%', 8) +
         padL((delta >= 0 ? '+' : '') + delta.toFixed(1), 9) +
-        padL(r.avgVP.toFixed(1), 8)
+        padL(r.avgVP.toFixed(1), 8) +
+        padL(r.usePct ? r.usePct.toFixed(0) + '%' : '-', 8)
       );
     }
   }
@@ -9168,6 +9182,16 @@ if (require.main === module) {
   if (process.env.RB_CC_VP !== undefined) {
     const cc = BASE_STRUCTURE_TEMPLATES.find(s => s.name === 'Channel Clearer');
     if (cc) cc.vp = parseInt(process.env.RB_CC_VP, 10) || 0;
+  }
+  // RB_STARTER_VP="Marsh Lookout=1,Tail Slap=2" overrides printed VP on any
+  // named card (measurement hook, 2026-12-12 starter-outlier audit).
+  if (process.env.RB_STARTER_VP) {
+    for (const kv of process.env.RB_STARTER_VP.split(',')) {
+      const [n, v] = kv.split('=').map(x => x.trim());
+      const c = BASE_STRUCTURE_TEMPLATES.find(s => s.name === n);
+      if (!c) throw new Error(`RB_STARTER_VP: no card named ${n}`);
+      c.vp = parseInt(v, 10) || 0;
+    }
   }
   // RB_PORTAGE_VP overrides Portage's printed VP (measurement hook — e.g.
   // RB_PORTAGE_VP=6 RB_PORTAGE_COMP=0 restores the pre-2026-09-19 card).
