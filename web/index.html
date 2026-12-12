@@ -1645,12 +1645,6 @@
   <div class="setup-row optional-rules-row">
     <div class="optional-rules-title">Optional Rules</div>
     <label><input type="checkbox" id="use-starters" checked> Use species starter cards</label>
-    <label title="When on, every player may pool any two cards into one auction (pay the pricier card's trigger; bill items at the pricier rate). Winners place each clinched worker on whichever of the two cards they need more; both cards then float downriver.">
-      <input type="checkbox" id="opt-double-vision"> allow double-card auctions (experimental)
-    </label>
-    <label title="When on, if a jammed auction ends with no one winning an item, the player who triggered it is guaranteed to claim 1 item as a consolation. Single-card auctions only.">
-      <input type="checkbox" id="opt-init-consolation" checked> first-mover advantage (initiator consolation on full jams)
-    </label>
     <label title="The rulebook's first-game default: material-card effect text is ignored (except the wildcards, whose either/or yield is the card) and Flotsam Raft is removed from the deck. Structure cards play unchanged. Simmed: ~30% fewer jams at 3-4P.">
       <input type="checkbox" id="opt-plain-river"> plain river (first-game mode: ignore material-card effects)
     </label>
@@ -2848,11 +2842,11 @@ function updateSetupHint() {
 function startGame() {
   const picks = readSpeciesPicks();
   const useStarters = document.getElementById('use-starters').checked;
-  // Optional Rules: Double Vision grants the combined two-card auction to ALL
-  // players (any/max/max config). Read here, applied via DOUBLE_VISION_ACTIVE.
-  DOUBLE_VISION_ACTIVE = document.getElementById('opt-double-vision').checked;
-  // Initiator consolation: on a no-one-wins jam, the trigger player claims 1 item.
-  INIT_CONSOLATION_ACTIVE = document.getElementById('opt-init-consolation').checked;
+  // Double Vision (all-player combined auctions) is no longer offered, and the
+  // initiator consolation is always on (rulebook rule); both checkboxes were
+  // removed 2026-12-12.
+  DOUBLE_VISION_ACTIVE = false;
+  INIT_CONSOLATION_ACTIVE = true;
   PLAIN_RIVER_ACTIVE = document.getElementById('opt-plain-river').checked;
   const seats = SPECIES
     .map((sp, i) => ({ sp, role: picks[i], strategy: readAiStrategy(sp.id) }))
@@ -4905,11 +4899,11 @@ function resolveAuction(card, bids, triggerPlayerIdx) {
 // =============================================================================
 const COMBINED_AUCTION_PROFILES = { Confluence: { pairing: 'same', trigger: 'min', item: 'min' } };
 const DOUBLE_VISION = { name: 'Double Vision', type: 'Optional Rules', config: { pairing: 'any', trigger: 'max', item: 'max' } };
-let DOUBLE_VISION_ACTIVE = false; // set at setup from the Optional Rules checkbox
+let DOUBLE_VISION_ACTIVE = false; // option removed 2026-12-12; always off
 // Plain-river first-game mode [2026-09-20]: material-card effects ignored
 // except wildcards; Flotsam Raft removed from the deck. Set at setup.
 let PLAIN_RIVER_ACTIVE = false;
-let INIT_CONSOLATION_ACTIVE = true; // set at setup: initiator wins 1 on a full jam (rulebook default)
+let INIT_CONSOLATION_ACTIVE = true; // initiator wins 1 on a full jam (rulebook rule; option removed 2026-12-12)
 function combinedConfig() {
   return DOUBLE_VISION_ACTIVE ? DOUBLE_VISION.config : COMBINED_AUCTION_PROFILES.Confluence;
 }
