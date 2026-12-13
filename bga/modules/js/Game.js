@@ -9,9 +9,6 @@
  * bidding, and re-renders on boardUpdate / handUpdate notifications.
  */
 
-const MAT_GLYPH = {
-    logs: '🪵', stones: '🪨', reeds: '🌾', mud: '🟫', vines: '🍃', clay: '🧱', '': '❓',
-};
 const MAT_KEYS = ['logs', 'stones', 'reeds', 'mud', 'vines', 'clay'];
 
 // --- Hand affordability overlay (have vs. need per structure card) ----------
@@ -149,6 +146,9 @@ const CARD_MOVE_MS = 400; // card slide duration; also the phase-1 delay before 
 // Center of each printed icon circle, as {cx,cy} in % of the trimmed card.
 // Ported from the web prototype's pngIconPositions() (which mirrors generate.py's
 // layout: 4→[4], 5→[3,2], 7→[4,3], 8→[4,4]). `hasEffect` shortens the icon band.
+// Printed discs are 0.70" (50.4pt, ring included) with a worker-sized (0.63")
+// white centre, 3pt apart; the layout uses the full disc and a worker covers
+// the white centre.
 function pngIconPositions(totalIcons, hasEffect) {
     let rows;
     if (totalIcons === 4) rows = [4];
@@ -157,21 +157,21 @@ function pngIconPositions(totalIcons, hasEffect) {
     else if (totalIcons === 7) rows = [4, 3];
     else if (totalIcons === 8) rows = [4, 4];
     else return [];
-    const DIAM = 45.36, RADIUS = 22.68, GAP = 6;
+    const DISC = 50.4, RADIUS = 25.2, GAP = 3;
     const CROP_W = 252, CROP_H = 180, CROP_OFFSET = 9;
     const cardCenterX = 135 - CROP_OFFSET;                       // 126
     const areaTop = 44 - CROP_OFFSET;                            // 35
     const areaBot = (hasEffect ? 154 : 178) - CROP_OFFSET;      // 145 / 169
-    const rowsH = rows.length === 1 ? DIAM : rows.length * DIAM + (rows.length - 1) * GAP;
+    const rowsH = rows.length === 1 ? DISC : rows.length * DISC + (rows.length - 1) * GAP;
     const cyTop = areaTop + (areaBot - areaTop - rowsH) / 2 + RADIUS;
     const positions = [];
     for (let r = 0; r < rows.length; r++) {
-        const cy = cyTop + r * (DIAM + GAP);
+        const cy = cyTop + r * (DISC + GAP);
         const count = rows[r];
-        const rowW = count * DIAM + (count - 1) * GAP;
+        const rowW = count * DISC + (count - 1) * GAP;
         const xFirst = cardCenterX - rowW / 2 + RADIUS;
         for (let i = 0; i < count; i++) {
-            const cx = xFirst + i * (DIAM + GAP);
+            const cx = xFirst + i * (DISC + GAP);
             positions.push({ cx: 100 * cx / CROP_W, cy: 100 * cy / CROP_H });
         }
     }
@@ -334,7 +334,7 @@ class BuildChoiceFlow {
         this.next();
     }
 
-    matLabel(m) { return (MAT_GLYPH[m] || '') + ' ' + m; }
+    matLabel(m) { return matIcon(m) + ' ' + m; }
 }
 
 // Launch the build-cost-choice flow for a hand card, then fire $actionName.
@@ -713,10 +713,10 @@ class StonePool {
     render() {
         this.bga.statusBar.removeActionButtons();
         const remaining = this.cards.filter(c => !this.order.includes(c.id));
-        this.game.setHint(_('Click cards top-first. Picked: ') +
-            (this.order.map(id => MAT_GLYPH[(this.cards.find(c => c.id === id) || {}).material] || '?').join(' ') || '—'));
+        this.game.setHintHtml(_('Click cards top-first. Picked: ') +
+            (this.order.map(id => matIcon((this.cards.find(c => c.id === id) || {}).material) || '?').join(' ') || '—'));
         remaining.forEach(c => this.bga.statusBar.addActionButton(
-            (MAT_GLYPH[c.material] || '?') + ' ' + c.icons, () => { this.order.push(c.id); this.maybeSubmit(); }, { color: 'secondary' }));
+            (matIcon(c.material) || '?') + ' ' + c.icons, () => { this.order.push(c.id); this.maybeSubmit(); }, { color: 'secondary' }));
         this.bga.statusBar.addActionButton(_('Keep current order'),
             () => this.bga.actions.performAction('actKeepOrder'));
     }
@@ -1856,6 +1856,8 @@ export class Game {
             .map(c => c.id);
     }
     setHint(text) { const el = document.getElementById('rb-hint'); if (el) el.textContent = text; }
+    // Same, for a hint that carries material-icon sprites (matIcon markup).
+    setHintHtml(html) { const el = document.getElementById('rb-hint'); if (el) el.innerHTML = html; }
 
     markClickable(group, ids, handler) {
         (ids || []).forEach(id => this.clickable.set(Number(id), handler));
